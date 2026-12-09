@@ -9,6 +9,11 @@
  *    (a form shown again with its errors); a JSON {"redirect": url} follows it, and
  *    {"refresh": true} closes the dialog and fires shift-central:refresh (the
  *    rota grid reloads its window; on any other page the page reloads).
+ *  - A form that posts itself when a field changes (data-submit-on-change, the
+ *    Time off dialog's preview) is redrawn around the field in use: that
+ *    field is left exactly as it is, its half-typed date and the caret
+ *    included, and everything else is replaced. Only the answer to the latest
+ *    such post is shown.
  *  - <form method="get" data-dialog-get> inside (the statement's year picker)
  *    fetches its action with the fields as the query and shows the result.
  *  - Any HTML shown that contains [data-dialog-refresh] also fires
@@ -70,6 +75,64 @@
     if (dialog.querySelector("[data-dialog-refresh]")) { refresh(true); }
     focusFirst();
   }
+
+  // --- redrawing around the field in use ---
+  // The child of `parent` that is `node` or holds it.
+  function holder(parent, node) {
+    while (node && node.parentNode !== parent) { node = node.parentNode; }
+    return node;
+  }
+  // [[live, fresh], …] from the dialog down to the field: the same elements
+  // in the dialog and in the new HTML. null when the two do not line up.
+  function pairs(live, fresh, field, twin) {
+    var out = [];
+    while (live !== field) {
+      live = holder(live, field);
+      fresh = holder(fresh, twin);
+      if (!live || !fresh || live.tagName !== fresh.tagName) { return null; }
+      out.push([live, fresh]);
+    }
+    return fresh === twin ? out : null;
+  }
+  function sameAttributes(live, fresh) {
+    [].slice.call(live.attributes).forEach(function (a) { if (!fresh.hasAttribute(a.name)) { live.removeAttribute(a.name); } });
+    [].slice.call(fresh.attributes).forEach(function (a) { live.setAttribute(a.name, a.value); });
+  }
+  // Show `html` with `field`, the field the person is in, left untouched: at
+  // each level from the dialog down to it, everything beside the element on
+  // the way to the field is replaced by what the new HTML has there. Removing
+  // or moving the field itself would end its focus and empty a date being
+  // typed, so it is never touched. Returns false, having changed nothing,
+  // when the new HTML has no such field in the same place.
+  function showAround(html, field) {
+    var fresh = document.createElement("div");
+    fresh.innerHTML = html;
+    var twin = field.id ? fresh.querySelector("#" + CSS.escape(field.id)) : null;
+    var path = twin && dialog.contains(field) ? pairs(dialog, fresh, field, twin) : null;
+    if (!path) { return false; }
+    var liveParent = dialog, freshParent = fresh;
+    path.forEach(function (pair) {
+      var live = pair[0], counterpart = pair[1], after = false;
+      [].slice.call(liveParent.childNodes).forEach(function (n) { if (n !== live) { liveParent.removeChild(n); } });
+      [].slice.call(freshParent.childNodes).forEach(function (n) {
+        if (n === counterpart) { after = true; }
+        else if (after) { liveParent.appendChild(n); }
+        else { liveParent.insertBefore(n, live); }
+      });
+      if (live !== field) { sameAttributes(live, counterpart); }
+      liveParent = live;
+      freshParent = counterpart;
+    });
+    mounted();
+    if (dialog.querySelector("[data-dialog-refresh]")) { refresh(true); }
+    return true;
+  }
+  // The form field the person is in, if it is in the dialog.
+  function fieldInUse() {
+    var el = document.activeElement;
+    return el && dialog.contains(el) && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) ? el : null;
+  }
+  var latestOwnPost = 0;    // the count of posts a form has made of itself, so that only the last is answered
 
   var UNREACHABLE = "The server couldn't be reached. Check your connection and try again.";
 
@@ -149,12 +212,17 @@
     e.preventDefault();
     var data = new FormData(form);
     if (e.submitter && e.submitter.name) { data.append(e.submitter.name, e.submitter.value); }
+    // No button was pressed: the form posted itself because a field changed
+    // (shell.js). Its answer is shown around the field in use, and not at all
+    // if a later such post has gone, or the form it came from is gone.
+    var own = !e.submitter, mine = own ? ++latestOwnPost : 0;
     var buttons = form.querySelectorAll('button, input[type="submit"]');
     function setBusy(busy) { [].forEach.call(buttons, function (b) { b.disabled = busy; }); }
     setBusy(true);
     fetch(form.getAttribute("action"), { method: "POST", body: data, credentials: "same-origin",
                          headers: { "X-CSRFToken": csrf, "X-Requested-With": "fetch" } })
       .then(function (r) {
+        if (own && (mine !== latestOwnPost || !form.isConnected)) { return; }
         var p = problem(r);
         if (p) { setBusy(false); failInForm(form, p); return; }
         var type = r.headers.get("Content-Type") || "";
@@ -165,7 +233,10 @@
             setBusy(false);
           });
         }
-        return r.text().then(show);
+        return r.text().then(function (html) {
+          var field = own && fieldInUse();
+          if (!field || !showAround(html, field)) { show(html); }
+        });
       })
       .catch(function () { setBusy(false); failInForm(form, { message: UNREACHABLE }); });
   });

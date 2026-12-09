@@ -376,7 +376,8 @@ costs editable: **Type of time off**, **Display**, **First day off**, **Last day
 per-day **Allowance used** table (not for your own leave) with its total and the balance before and after, and under
 **Advanced** a **Paid or unpaid** box and **Manager notes**. The paid box shows for every
 type but counts only for a type where the manager chooses; for the others it is ignored.
-It redraws as you change a field. The button is **Add time off**.
+It redraws as you change a field, once the staff member, type and both dates are in, and leaves the box you are in alone:
+a date can be typed straight through (day, month, year) and the costs follow when you pause. The button is **Add time off**.
 
 - The booking is **approved at once**, the shifts are covered, and the person is told by
   [Notify staff](rota.md#notify-staff) like any other rota change. They are not sent a
