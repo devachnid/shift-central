@@ -674,12 +674,21 @@ system's CSV export, by a command on the server. It books each row as a manager'
 (approved, audited, on the grid and the statement like one typed on the Time off page) and
 sends no email. Copy the export to the server, then, as root:
 
-    deploy/manage import_old_leave --file /root/old-leave.csv --as you@example.org --dry-run
-    deploy/manage import_old_leave --file /root/old-leave.csv --as you@example.org
+    mv old-leave.csv /var/lib/shift-central/old-leave.csv
+    chown shift-central:shift-central /var/lib/shift-central/old-leave.csv
+    chmod 600 /var/lib/shift-central/old-leave.csv
+    deploy/manage import_old_leave --file /var/lib/shift-central/old-leave.csv --as you@example.org --dry-run
+    deploy/manage import_old_leave --file /var/lib/shift-central/old-leave.csv --as you@example.org
+    rm /var/lib/shift-central/old-leave.csv
+
+**The file must be in `/var/lib/shift-central`, owned by the `shift-central` user.**
+`deploy/manage` runs the command as that user, which cannot look inside `/root` or anyone's
+home folder whatever the file's own permissions: left there, the command stops with
+"Permission denied" and says where to put it.
 
 `--as` is the email of the all-teams manager the bookings are recorded as made by. **Run the
 dry run first**: it prints exactly what the real run would, and keeps nothing. Delete the file
-from the server afterwards; it holds everyone's leave.
+afterwards (the last line); it holds everyone's leave.
 
 **Do it after** the people are on the Staff list with their hours and days per week (an average
 day needs them), and the leave types and bank holidays have been looked over.

@@ -242,3 +242,19 @@ def test_the_command_refuses_someone_who_is_not_an_all_teams_manager(tmp_path, s
 def test_the_command_refuses_a_file_that_is_not_the_export(tmp_path, boss):
     with pytest.raises(CommandError, match="first line"):
         run_command(tmp_path, "a;b;c\r\n", "--as", boss.email)
+
+
+def test_the_command_says_where_the_file_must_be_when_it_cannot_read_it(boss, monkeypatch):
+    from pathlib import Path
+
+    def refuse(self, *args, **kwargs):
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(Path, "read_text", refuse)
+    with pytest.raises(CommandError, match="/var/lib/shift-central"):
+        call_command("import_old_leave", "--file", "/root/old.csv", "--as", boss.email)
+
+
+def test_the_command_says_so_when_the_file_is_not_there(tmp_path, boss):
+    with pytest.raises(CommandError, match="Could not read .*missing.csv"):
+        call_command("import_old_leave", "--file", str(tmp_path / "missing.csv"), "--as", boss.email)

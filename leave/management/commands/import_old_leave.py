@@ -43,6 +43,11 @@ class Command(BaseCommand):
             matches[name] = email
         try:
             text = Path(options["file"]).read_text(encoding="utf-8-sig", newline="")
+        except PermissionError:
+            # deploy/manage runs this as the shift-central user, which cannot enter /root or a home folder
+            raise CommandError(f"Could not read {options['file']}: permission denied. This command runs as the shift-central "
+                               "user, which cannot read /root or a home folder. Move the file into /var/lib/shift-central "
+                               "and give it to that user: chown shift-central:shift-central <the file>") from None
         except (OSError, UnicodeDecodeError) as e:
             raise CommandError(f"Could not read {options['file']}: {e}") from None
         try:
