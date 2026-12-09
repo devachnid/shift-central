@@ -124,6 +124,18 @@ def test_others_are_costed_here_and_a_different_old_figure_is_flagged(boss, sam)
     assert "7 h 30 min" in out[1].detail and "9 h" in out[1].detail and "average day" in out[1].detail
 
 
+def test_a_row_that_needs_an_average_day_nobody_can_work_out_is_left(boss, sam):
+    make_type("Holiday")
+    kim = make_person(first_name="Kim", last_name="Ng", weekly_hours=D("30"))            # no days per week
+    make_entry(kim, date(2027, 1, 4))                                                       # that week has a rota
+    out = old_import.run(boss, export(
+        line(1, "Kim Ng", "2027-01-04 00:00:00", "2027-01-05 00:00:00", "8.25"),          # costed from the rota
+        line(2, "Kim Ng", "2027-01-11 00:00:00", "2027-01-12 00:00:00", "7.50")))         # no rota: needs the average day
+    assert outcomes(out) == [(1, "booked"), (2, "left")]
+    assert "days per week" in out[1].detail and "run this again" in out[1].detail
+    assert Booking.objects.count() == 1
+
+
 def test_no_email_goes_out(boss, sam, django_capture_on_commit_callbacks):
     make_user_for(make_person(first_name="Lead", last_name="Kay"), is_all_teams_manager=True)
     with django_capture_on_commit_callbacks(execute=True):
@@ -242,3 +254,19 @@ def test_the_command_refuses_someone_who_is_not_an_all_teams_manager(tmp_path, s
 def test_the_command_refuses_a_file_that_is_not_the_export(tmp_path, boss):
     with pytest.raises(CommandError, match="first line"):
         run_command(tmp_path, "a;b;c\r\n", "--as", boss.email)
+
+
+def test_the_command_says_where_the_file_must_be_when_it_cannot_read_it(boss, monkeypatch):
+    from pathlib import Path
+
+    def refuse(self, *args, **kwargs):
+        raise PermissionError(13, "Permission denied")
+
+    monkeypatch.setattr(Path, "read_text", refuse)
+    with pytest.raises(CommandError, match="/var/lib/shift-central"):
+        call_command("import_old_leave", "--file", "/root/old.csv", "--as", boss.email)
+
+
+def test_the_command_says_so_when_the_file_is_not_there(tmp_path, boss):
+    with pytest.raises(CommandError, match="Could not read .*missing.csv"):
+        call_command("import_old_leave", "--file", str(tmp_path / "missing.csv"), "--as", boss.email)

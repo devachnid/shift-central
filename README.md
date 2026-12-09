@@ -295,11 +295,16 @@ flags (leavers, returns, the year end) are claimed the same way.
 Leave already approved in the old leave system is brought in once, from its CSV
 export, after the people and their hours are in:
 
-    deploy/manage import_old_leave --file /root/old-leave.csv --as you@example.org --dry-run
-    deploy/manage import_old_leave --file /root/old-leave.csv --as you@example.org
+    mv old-leave.csv /var/lib/shift-central/old-leave.csv
+    chown shift-central:shift-central /var/lib/shift-central/old-leave.csv
+    chmod 600 /var/lib/shift-central/old-leave.csv
+    deploy/manage import_old_leave --file /var/lib/shift-central/old-leave.csv --as you@example.org --dry-run
+    deploy/manage import_old_leave --file /var/lib/shift-central/old-leave.csv --as you@example.org
+    rm /var/lib/shift-central/old-leave.csv
 
-The dry run prints what the real run would do and keeps nothing; a second run books
-nothing twice. See [Leave](docs/admin/leave.md#leave-already-approved-in-the-old-leave-system).
+The file has to be there and owned by `shift-central`: `deploy/manage` runs the command
+as that user, which cannot read `/root`. The dry run prints what the real run would do
+and keeps nothing; a second run books nothing twice. See [Leave](docs/admin/leave.md#leave-already-approved-in-the-old-leave-system).
 
 `shift-central-push.timer` (every minute) sends the queued phone notifications.
 It is only worth enabling once the three `VAPID_*` settings are set (until then it
