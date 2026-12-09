@@ -113,6 +113,11 @@ early December 2026, so it is the dependency with a date.
    Practice HR**, the weekly hours and both allowances are filled in for you: type only the
    days per week, then check the figures on Staff › Allowances
    ([Leave](leave.md#allowances-worked-out-from-the-contract)).
+   **Give every GP a working pattern in Practice HR** (People › Employments › Add a working
+   pattern there): it is what a day of their leave costs, and without one leave booked
+   before the GP rota is published costs nothing. For staff on hours a pattern is
+   optional: it replaces the average day for a week with no rota
+   ([Leave](leave.md#what-a-day-costs)). The profile's Pay & time off tab shows what was read.
 
 10. **Set the departments' colours** on the Departments page so that each is
     distinct (see [Departments](departments.md)), and archive any the practice

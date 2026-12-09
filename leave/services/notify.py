@@ -58,7 +58,8 @@ def cancel_decided(booking, approved, base_url=""):
 
 def cost_to_check(person, days, base_url=""):
     lines = "\n".join(f"  {bd.day:%a %-d %b %Y}: {hours.fmt(bd.cost_seconds)}"
-                      + (" (average day, no rota yet)" if bd.placeholder else " (recalculated from the rota)") for bd in days)
+                      + ((" (working pattern, no rota yet)" if bd.source == "pattern" else " (average day, no rota yet)")
+                         if bd.placeholder else " (recalculated from the rota)") for bd in days)
     body = (f"Leave for {person.name} was costed on a day whose rota was not set, or has been recalculated now the rota is set:\n\n{lines}\n\n"
             f"Check it here: {_link(base_url, f'/staff/{person.pk}/profile/?tab=hours')}\n")
     return _send_all(recipients(person), f"Leave cost to check for {person.name}", body, url="/staff/")

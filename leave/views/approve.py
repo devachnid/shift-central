@@ -42,7 +42,7 @@ def _day_costs(b):
     be now; a cancellation request's days as they were stored."""
     if b.status == Booking.Status.PENDING:
         return list(zip(b.days(), _preview_costs(b)))
-    return [(bd.day, SimpleNamespace(seconds=bd.cost_seconds, placeholder=bd.placeholder, account=bd.account))
+    return [(bd.day, SimpleNamespace(seconds=bd.cost_seconds, placeholder=bd.placeholder, account=bd.account, source=bd.source))
             for bd in b.booking_days.all()]
 
 

@@ -13,11 +13,14 @@ settings are for managers. Messages, the notice board and phone notifications ar
 **Everything is in hours and minutes, for everyone.** Allowances, costs and balances
 are shown as "7 h 30 min", never as days, so a part-time nurse and a full-time receptionist
 are counted the same way. A day off costs what the person was due to work that day. A
-GP's day costs their sessions at 4 h 10 min each, plus any shift typed into their cell.
+GP's day costs the sessions of their working pattern at 4 h 10 min each.
 
-**The rota decides what a day costs.** Book a Holiday on a day on which someone is
-rostered 08:00 to 16:15 with a lunch break and it costs those worked hours. A day with
-no shift costs nothing. Nobody types a figure unless the rota is wrong or missing.
+**The rota decides what a day costs, and the working pattern fills in before there is
+one.** Book a Holiday on a day on which someone is rostered 08:00 to 16:15 with a lunch
+break and it costs those worked hours. A day with no shift costs nothing. Where the week
+has no rota yet, the day costs the hours of that weekday on the person's working pattern,
+read from Practice HR. A GP's day always costs their pattern's sessions. Nobody types a
+figure unless the rota or the pattern is wrong or missing.
 See [what a day costs](#what-a-day-costs).
 
 **Balances are worked out every time, never typed.** What a person has left is their
@@ -239,10 +242,23 @@ approved), and shown in the dialog before you save.
 | Booking | The cost of a day | Shown as |
 |---|---|---|
 | Whole day, the week has a rota | The shifts on the rota that day, after breaks. Overtime-marked shifts do not count. A day with no shift costs 0 | the rota, or "no shift" |
-| Whole day, the **whole week** has no rota | The person's **average day**: weekly hours divided by days per week | "average day — no rota yet", flagged |
-| Morning or afternoon | Half of the figure above | |
+| Whole day, the **whole week** has no rota, and the person has a working pattern | The pattern's hours for that weekday, morning and afternoon together. A weekday the pattern leaves out costs 0 | "working pattern — no rota yet", flagged; or "not worked on the working pattern", not flagged |
+| Whole day, the **whole week** has no rota, and no working pattern | The person's **average day**: weekly hours divided by days per week | "average day — no rota yet", flagged |
+| Morning or afternoon | Half of the rota's or the average day's figure. On the working pattern, the pattern's own morning or afternoon | |
 | Times (a start and a finish) | Finish less start | |
-| A GP, whole day | Their sessions that day at 4 h 10 min each, plus any shift typed into their cell; neither, no cost | |
+| A GP with a working pattern, whole day | The pattern's sessions for that weekday at 4 h 10 min each, whatever the GP rota holds. A morning or an afternoon costs the pattern's own | "working pattern", not flagged |
+| A GP with no working pattern, whole day | Their sessions published on the GP rota that day at 4 h 10 min each, plus any shift typed into their cell; neither, no cost | |
+
+**The working pattern.** Practice HR keeps each person's working week as dated versions:
+a morning and an afternoon figure for each day worked, in hours, or in sessions for a GP.
+Shift Central [reads them](sync.md#what-one-sync-does) with the people, every fifteen minutes, and uses the
+version in force on the day, so a change of days from a date is honoured for leave after
+it. The profile's **Pay & time off** tab shows the pattern in force today, for example
+"Tue 8 h 20 min, Wed 8 h 20 min, Thu 8 h 20 min, Fri 8 h 20 min: 33 h 20 min a week", or
+says that Practice HR holds none. To set or change one, see Practice HR's guide
+(People › Employments › **Add a working pattern**); it cannot be edited here. **A changed
+pattern re-costs no leave already booked**: edit the booking, or type the figure, if a
+booked day should change.
 
 **The week rule.** A day counts as "rota not set" only when the person's whole Monday to
 Sunday week has nothing on it: no entry of any kind (a comment counts as one) and no session. A blank Wednesday in a week that has shifts is
@@ -250,7 +266,7 @@ a day off, and costs nothing. The average day comes from the allowance row in fo
 day (so a change of hours is honoured), else from the profile; with neither, the cost is 0
 and the dialog says the weekly hours are not set.
 
-**Costs to check.** A day costed on the average day is a placeholder. A **whole day** is
+**Costs to check.** A day someone on hours has costed on the working pattern or the average day is a placeholder. A **whole day** is
 **re-costed from the rota when a manager sets the shift behind the leave**: right-click the
 day on the grid and choose **Shift behind the leave…**, enter the shift the person would have
 worked and save it. The shift stays hidden under the leave, the day's cost becomes that
@@ -568,7 +584,7 @@ and TOIL. **How it is worked out** under it lists every line, in order:
 |---|---|
 | Annual leave allowance and Bank holiday allowance, one line per allowance row | The dates, "27 weeks of 52 at 225.00 h", and the share. If the figure was rounded or capped, a further line says "rounded to the half hour" ("rounded to the whole session" for a GP) or "…and capped at the full-year figure". "not set" when none. |
 | An adjustment | Its reason and account, with the hours. The person sees the reason. |
-| A booking day | "Mon 8 Mar: Holiday (annual, rota)", its cost taken off. The account is annual or bank holiday, and the source after the comma says where the figure came from: rota, average day, half day, times, set by a manager or no shift. |
+| A booking day | "Mon 8 Mar: Holiday (annual, rota)", its cost taken off. The account is annual or bank holiday, and the source after the comma says where the figure came from: rota, working pattern, average day, half day, times, set by a manager or no shift. |
 | *Requested: …* | A waiting request and its cost. **Not taken off** the remaining figure, but off *available*. |
 | Bank holiday allowance less bank holidays taken | Positive: a credit that adds to annual leave. Negative: a deficit that comes off it. |
 | **Annual leave remaining, bank holidays included** | Allowance + adjustments − days taken + the line above. |
@@ -650,8 +666,15 @@ is an all-teams manager's; other managers see it and cannot change it. See
 
 GPs are booked, requested and approved exactly like anyone else, with these differences.
 
-- **Sessions come from the GP rota app.** A GP's day costs their sessions that day, 4 h 10 min each, plus any shift
-  typed into their cell; a day with neither costs nothing. A GP never has an average day.
+- **A GP's leave is costed from their working pattern in Practice HR**: the sessions of that weekday, 4 h 10 min
+  each, whatever the GP rota holds. So a GP who works Tuesday to Friday, two sessions a day, and books Monday to
+  Friday is shown 0 for the Monday and 8 h 20 min for each other day, when they ask and before any rota exists.
+  The GP rota is built around approved leave, so it never shows the sessions the leave cost; it only shows the
+  leave. If a day should cost something else (a swapped day, an extra session), type the figure in **Allowance
+  used**.
+- **A GP with no working pattern in Practice HR** costs the sessions published on the GP rota that day, plus any
+  shift typed into their cell; a day with neither costs nothing, which is every day booked before the rota is
+  published. Give every GP a working pattern. A GP never has an average day.
 - **Leave does not remove a session from the grid.** The session is the rota app's. The leave tile shows above
   it, and the rota app flags the clash (see `docs/admin/shift-central.md` in that app's repository).
 - **The GP rota app reads approved GP leave from here**, every fifteen minutes, so
@@ -712,7 +735,7 @@ and a count of the rows deleted in the old system, which are never booked.
   each day of the booking ("fixed at 2 sessions a day"), as a figure set by a manager. They are
   not costed from the GP rota: the sessions for a day months away may not be there yet, and a
   day with none would cost nothing. A fixed figure is never re-costed; change it with Edit.
-- **Everyone else is costed here**, from the rota, or on an average day where the week has no
+- **Everyone else is costed here**, from the rota, or on their working pattern or an average day where the week has no
   rota yet (the line says how many days). The old system's hours are printed beside the figure
   when the two differ.
 - A Holiday day that is a listed bank holiday takes the bank holiday allowance, as always.

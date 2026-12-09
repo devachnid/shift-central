@@ -198,9 +198,10 @@ def _book(user, row, matches):
     if old != total:
         said.append(f"the old system had {hours.fmt(old)}")
         check = True
-    average = sum(1 for bd in cost if bd.placeholder)
-    if average:
-        said.append(f"{average} day{'' if average == 1 else 's'} on an average day, no rota yet")
+    for basis, count in (("the working pattern", sum(1 for bd in cost if bd.placeholder and bd.source == "pattern")),
+                         ("an average day", sum(1 for bd in cost if bd.placeholder and bd.source != "pattern"))):
+        if count:
+            said.append(f"{count} day{'' if count == 1 else 's'} on {basis}, no rota yet")
     return "; ".join(said), check
 
 

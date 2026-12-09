@@ -19,11 +19,11 @@ These rules apply to **everyone**: all staff groups and all GPs (partners, salar
 
 ## What leave costs
 
-**LEAVE-05** — A day of leave costs the person's **scheduled hours on the rota for that day**: shift length minus unpaid breaks, **excluding overtime shifts**. A day with no shift costs nothing. For GPs, 4 h 10 min per rota'd session.
+**LEAVE-05** — A day of leave costs the person's **scheduled hours on the rota for that day**: shift length minus unpaid breaks, **excluding overtime shifts**. A day with no shift costs nothing. For GPs, 4 h 10 min per rota'd session. *(Amended December 2026: a GP with a working pattern in Practice HR costs the pattern's sessions for that weekday instead; see PAT-09.)*
 *Why:* deductions must reflect individual working patterns.
 *Tests:* LV-01, LV-03, LV-12, LV-19, LV-23. *HR design:* **differs** — the HR design uses the dated weekly pattern.
 
-**LEAVE-06** — If leave is booked on a day the rota has not yet been set, it costs the **average day** (weekly hours ÷ days per week) as a **placeholder**, is **recalculated automatically** when the rota is set, and **managers are flagged** to check.
+**LEAVE-06** — If leave is booked on a day the rota has not yet been set, it costs the **average day** (weekly hours ÷ days per week) as a **placeholder**, is **recalculated automatically** when the rota is set, and **managers are flagged** to check. *(Amended December 2026: with a working pattern in Practice HR the placeholder is the pattern's hours for that weekday, flagged and recalculated in the same way; see PAT-09.)*
 *Tests:* LV-22.
 
 **LEAVE-07** — Anyone with manager access can **override the hours deducted** for any day. Overrides are logged (LEAVE-31).

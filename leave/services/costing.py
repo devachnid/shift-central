@@ -1,6 +1,14 @@
 """What a day of leave costs (LEAVE-05 to 09, 16, 23) and which account it
-draws on (LEAVE-17, 18). A GP's day is their sessions at 4 h 10 min; a GP has
-no placeholder because their sessions come from the rota app."""
+draws on (LEAVE-17, 18).
+
+Practice HR's working pattern (PAT-09) is what a GP's day costs: the
+sessions of that weekday at 4 h 10 min, whatever the GP rota holds, because
+leave is booked before that rota exists and the rota is then built around
+it. A GP with no pattern costs the sessions the rota app has published.
+
+Someone on hours costs their shifts on the rota. While the rota for the
+day's week is not set, they cost the pattern's hours for that weekday, or
+with no pattern their average day; either is flagged to check."""
 
 from collections import Counter
 from dataclasses import dataclass
@@ -10,6 +18,7 @@ from django.db.models import Q
 
 from leave.models import BankHoliday, Booking, BookingDay
 from leave.services import hours, prorata
+from people.services import patterns
 from shifts.models import Entry, GpSession
 from shifts.services.window import monday
 
@@ -50,6 +59,30 @@ def is_placeholder(person, day):
                 or GpSession.objects.filter(person=person, day__range=week).exists())
 
 
+def pattern_seconds(person, day):
+    """PAT-09: (morning, afternoon) of `day` on the working pattern in force,
+    in seconds: hours as they are, a GP's sessions at 4 h 10 min. None when
+    the person has no pattern in force that day."""
+    pattern = patterns.in_force(person, day)
+    if pattern is None:
+        return None
+    one = hours.GP_SESSION if person.is_gp else 3600
+    am, pm = patterns.halves(pattern, day)
+    return int((am * one).to_integral_value()), int((pm * one).to_integral_value())
+
+
+def pattern_shown(person, day):
+    """The working pattern in force on `day` for the profile, or the first
+    one to come when none is in force yet: its date, the days worked with
+    their time, and the week's total. None when Practice HR has sent none."""
+    pattern = patterns.in_force(person, day) or person.patterns.order_by("effective_from").first()
+    if pattern is None:
+        return None
+    one = hours.GP_SESSION if person.is_gp else 3600
+    days = [(name, int(((am + pm) * one).to_integral_value())) for name, am, pm in patterns.week(pattern)]
+    return {"from": pattern.effective_from, "days": days, "total": sum(seconds for _, seconds in days)}
+
+
 def placeholder_seconds(person, day):
     """Weekly hours ÷ days per week from the Allowance row in force that day
     when it carries hours, else the person's figures; (0, False) when
@@ -78,9 +111,19 @@ def cost(person, leave_type, day, part, start=None, finish=None, include=None):
         anchor = datetime(2000, 1, 1)
         seconds = int((datetime.combine(anchor, finish) - datetime.combine(anchor, start)).total_seconds())
         return DayCost(seconds, "times", account)
+    # The pattern knows the morning from the afternoon, so a half day is its
+    # own half, not half the day.
+    if person.is_gp:
+        halves = pattern_seconds(person, day)
+        if halves is not None:          # final: the GP rota is built around the leave, so it cannot say what was lost
+            return DayCost({"am": halves[0], "pm": halves[1]}.get(part, sum(halves)), "pattern", account)
     whole = rota_seconds(person, day, include)
     placeholder, known = False, True
     if whole == 0 and is_placeholder(person, day):
+        halves = pattern_seconds(person, day)
+        if halves is not None:          # flagged to check, as an average day is; a day the pattern leaves out is not
+            seconds = {"am": halves[0], "pm": halves[1]}.get(part, sum(halves))
+            return DayCost(seconds, "pattern", account, placeholder=bool(seconds))
         whole, known = placeholder_seconds(person, day)
         placeholder = True
     if part in ("am", "pm"):

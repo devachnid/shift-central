@@ -10,8 +10,9 @@ from django.db import transaction
 from django.db.models import F
 from django.http import Http404
 from django.shortcuts import get_object_or_404, render
+from django.utils import timezone
 
-from leave.services import entitlement
+from leave.services import costing, entitlement
 from leave.services import years as leave_years
 from leave.views.statement import statement_context
 from people.forms import DisplayForm, HoursForm, NotesForm
@@ -136,6 +137,7 @@ def _hours(request, person, context):
         form = HoursForm(initial=_stored(person, year_list), years=year_list, is_gp=person.is_gp, hours_from_hr=from_hr)
     existing = {a.leave_year: a for a in person.allowances.filter(leave_year__in=year_list)}
     context.update({"form": form, "allowance_rows": [(y, existing.get(y)) for y in year_list], "hours_from_hr": from_hr,
+                    "working_pattern": costing.pattern_shown(person, timezone.localdate()),
                     # Managers only: staff see their figures with no state and no working.
                     "figures": entitlement.shown(person, year_list) if context["manages"] else []})
     context.update(statement_context(person, request.GET.get("year"), manages=context["manages"], in_dialog=True))
