@@ -128,8 +128,13 @@ def test_typing_the_rotas_from_date_waits_for_enter(page, live_server, manager):
     page.wait_for_timeout(600)
     assert page.evaluate("() => window.samePage") is True and "2027-05-05" not in page.url
     expect(box).to_have_value("2027-05-05")
-    page.keyboard.press("Enter")
-    page.wait_for_url("**from=2027-05-05**")
+    # The new page fetches its grid once it has loaded. Wait for that answer
+    # too: a test that ends while the server is still reading for it cannot
+    # empty the database afterwards.
+    with page.expect_response(lambda r: "/rota/api/window/" in r.url) as grid:
+        page.keyboard.press("Enter")
+        page.wait_for_url("**from=2027-05-05**")
+    grid.value.finished()
 
 
 def test_typing_dates_on_the_request_page_reloads_only_once_both_are_in(page, live_server, manager):
