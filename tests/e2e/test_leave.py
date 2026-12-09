@@ -156,3 +156,23 @@ def test_typing_dates_on_the_request_page_reloads_only_once_both_are_in(page, li
     page.locator("select[name=part]").focus()                     # leaving the box sends the preview
     expect(page.locator("table.preview-table")).to_contain_text("3 Mar")
     assert page.evaluate("() => window.samePage") is None
+
+
+def test_typing_a_days_hours_updates_the_total_and_the_balance(page, live_server, manager):
+    """The total and the balance under the days used to keep the figures
+    they opened with, whatever was typed against a day."""
+    _open_add(page, live_server, manager)
+    preview = page.locator("#dialog table.preview-table")
+    expect(preview.locator("tfoot td").nth(1)).to_have_text("7 h 30 min")            # Nina's 9 to 5 with a half-hour break
+    expect(page.locator("#dialog")).to_contain_text("after 225 h")                   # 172.5 h and 60 carried over
+    box = page.locator("#cost_2027-03-01")
+    box.evaluate("el => { el.dataset.sameBox = 'yes'; }")
+    box.focus()
+    page.keyboard.type("4:00", delay=60)
+    expect(preview.locator("tfoot td").nth(1)).to_have_text("4 h")
+    expect(page.locator("#dialog")).to_contain_text("after 228 h 30 min")
+    expect(box).to_have_value("4:00")
+    expect(box).to_be_focused()
+    expect(box).to_have_attribute("data-same-box", "yes")               # redrawn around the box in use
+    page.click("#dialog button.btn-dark")
+    expect(page.locator("tr:has(th.rota-name:has-text('Nina')) td").first.locator(".tile-leave")).to_have_text("Holiday")
