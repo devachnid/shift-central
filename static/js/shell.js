@@ -13,12 +13,72 @@
 })();
 
 /* Selects and date inputs marked data-submit-on-change submit their form
- * when changed (the Rota's weeks and from). No inline onchange: the CSP
- * forbids it. */
-document.addEventListener("change", function (e) {
-  var el = e.target.closest && e.target.closest("[data-submit-on-change]");
-  if (el && el.form) { el.form.requestSubmit(); }
-});
+ * when changed (the Rota's weeks and from, the Time off dialog's dates). No
+ * inline onchange: the CSP forbids it.
+ *
+ * A date box "changes" at every keystroke that leaves a whole date, and at
+ * some that leave none: the day typed into a box that already holds a date,
+ * the first digit of the year typed into an empty one (the year 2 is a
+ * date), a part being retyped (the box is empty for a moment). Submitting at
+ * each takes the box away from someone half way through typing, and
+ * submitting the empty one makes the browser complain that the date is
+ * missing and put the caret back at the start of the box. So, for a date box:
+ *  - an empty date, or one whose year is under 1000, is never submitted: it
+ *    is half typed;
+ *  - nor is any change while another required field is empty (send, below);
+ *  - on a page, where the submit loads the page again, a date being typed
+ *    waits until the typist presses Enter or leaves the box. One picked from
+ *    the calendar with the mouse goes at once;
+ *  - in a dialog a date being typed goes once the typing pauses: the dialog
+ *    is redrawn around the box in use, which is left exactly as it is
+ *    (modal.js). */
+(function () {
+  var DATE = 'input[type="date"][data-submit-on-change]';
+  var PAUSE = 300;       // ms without a key before a date typed in a dialog is submitted
+  var typing = null;     // the date box the last key was pressed in, until the mouse is used
+  var waiting = null;    // on a page: the date box whose typed date has not been submitted yet
+  var timer = null;
+
+  function whole(el) { return el.value !== "" && parseInt(el.value, 10) >= 1000; }
+  // A form with a required field still empty is not submitted: the browser
+  // would refuse it anyway, and say so by moving to that field, away from
+  // the one in use. It goes at the next change after the last one is filled.
+  function send(el) {
+    waiting = null;
+    var form = el.isConnected && el.form;
+    if (!form || (el.type === "date" && !whole(el)) || (!form.noValidate && !form.checkValidity())) { return; }
+    form.requestSubmit();
+  }
+
+  document.addEventListener("keydown", function (e) {
+    var el = e.target;
+    if (!el.matches || !el.matches(DATE)) { return; }
+    if (e.key === "Enter" && waiting === el) {
+      // A form with a button of its own is submitted by Enter as it always was, typed date included.
+      if (el.form.querySelector('button:not([type="button"]), input[type="submit"]')) { waiting = null; }
+      else { e.preventDefault(); send(el); }
+      return;
+    }
+    typing = el;
+  });
+  document.addEventListener("pointerdown", function () { typing = null; });
+
+  document.addEventListener("change", function (e) {
+    var el = e.target.closest && e.target.closest("[data-submit-on-change]");
+    if (!el || !el.form) { return; }
+    if (el.type === "date" && typing === el) {
+      clearTimeout(timer);
+      if (el.form.hasAttribute("data-dialog-form")) { timer = setTimeout(function () { send(el); }, PAUSE); }
+      else { waiting = el; }
+      return;
+    }
+    send(el);
+  });
+
+  document.addEventListener("focusout", function (e) {
+    if (waiting && e.target === waiting) { send(waiting); }
+  });
+})();
 
 /* Log out (forms marked data-logout) first stops this phone's notifications:
  * it tells the server to forget the device, then drops the subscription, so a

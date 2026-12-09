@@ -53,3 +53,106 @@ def test_book_from_the_menu_then_cancel(page, live_server, manager):
     page.click("#dialog button.btn-dark")
     expect(nina_mon.locator(".tile-shift")).to_have_count(1)
     expect(nina_mon.locator(".tile-leave")).to_have_count(0)
+
+
+def _open_add(page, live_server, manager):
+    _sign_in(page, live_server, manager)
+    page.locator("tr:has(th.rota-name:has-text('Nina')) td").first.click(button="right")
+    page.click(".rota-menu >> text=Time off…")
+    page.wait_for_selector("#dialog form")
+    page.select_option("#dialog select[name=type]", label="Holiday")
+    expect(page.locator("#dialog table.preview-table")).to_contain_text("1 Mar")
+
+
+# The dates typed below have the same day and month, so the tests read the
+# same whichever of the two the browser's date box takes first.
+
+def test_typing_a_date_is_not_interrupted_part_way_through(page, live_server, manager):
+    """A date box redraws the dialog when its date changes, and it changes
+    at every key that leaves a whole date, and at the first digit of the
+    year. The redraw used to take the typist out of the box, or put the
+    caret back at its start, with the date unfinished."""
+    _open_add(page, live_server, manager)
+    first = page.locator("#id_first_day")
+    first.evaluate("el => { el.dataset.sameBox = 'yes'; }")
+    first.focus()
+    page.keyboard.type("03032027", delay=450)                    # slowly: each redraw lands between two keys
+    expect(first).to_have_value("2027-03-03")
+    expect(first).to_be_focused()
+    expect(first).to_have_attribute("data-same-box", "yes")      # the box typed into was never replaced
+    expect(page.locator("#dialog .field-error")).to_contain_text("last day is before the first")   # and the dialog was redrawn around it
+
+
+def test_typing_on_into_the_next_date_keeps_what_was_typed(page, live_server, manager):
+    """The redraw for the first date lands while the second is being typed:
+    the box in use is left as it is, and the answer shown is the last one."""
+    _open_add(page, live_server, manager)
+    page.locator("#id_first_day").focus()
+    page.keyboard.type("03032027", delay=40)
+    page.locator("#id_last_day").focus()                         # (Tab stops at the box's calendar button first)
+    page.keyboard.type("04042027", delay=200)
+    expect(page.locator("#id_first_day")).to_have_value("2027-03-03")
+    expect(page.locator("#id_last_day")).to_have_value("2027-04-04")
+    expect(page.locator("#id_last_day")).to_be_focused()
+    expect(page.locator("#dialog table.preview-table")).to_contain_text("4 Apr")
+    expect(page.locator("#dialog .flash-error")).to_have_count(0)
+
+
+def test_typing_a_date_into_an_empty_box_gets_to_the_end_of_the_year(page, live_server, manager):
+    """Add time off + on the Time off page opens with nothing filled in.
+    The first digit of the year makes a date of its own (the year 2), or
+    empties the box for a moment: neither is sent. Nor is the finished date
+    while the staff member and type are still to choose: the browser would
+    refuse the form and move to the first of them."""
+    _sign_in(page, live_server, manager)
+    page.goto(f"{live_server.url}/time-off/")
+    page.click("text=Add time off +")
+    page.wait_for_selector("#dialog form")
+    first = page.locator("#id_first_day")
+    expect(first).to_have_value("")
+    first.focus()
+    page.keyboard.type("03032027", delay=450)
+    expect(first).to_have_value("2027-03-03")
+    expect(first).to_be_focused()
+
+
+def test_typing_the_rotas_from_date_waits_for_enter(page, live_server, manager):
+    """The Rota's "from" box loads the page again when its date changes.
+    Typed, it waits for Enter (or for the typist to leave the box): the day
+    alone already makes a date, and used to load the page mid-way."""
+    _sign_in(page, live_server, manager)
+    page.evaluate("() => { window.samePage = true; }")
+    box = page.locator("input[name=from]")
+    box.focus()
+    page.keyboard.type("05052027", delay=150)
+    page.wait_for_timeout(600)
+    assert page.evaluate("() => window.samePage") is True and "2027-05-05" not in page.url
+    expect(box).to_have_value("2027-05-05")
+    # The new page fetches its grid once it has loaded. Wait for that answer
+    # too: a test that ends while the server is still reading for it cannot
+    # empty the database afterwards.
+    with page.expect_response(lambda r: "/rota/api/window/" in r.url) as grid:
+        page.keyboard.press("Enter")
+        page.wait_for_url("**from=2027-05-05**")
+    grid.value.finished()
+
+
+def test_typing_dates_on_the_request_page_reloads_only_once_both_are_in(page, live_server, manager):
+    """Request time off is a page, and its preview loads the page again. A
+    typed date waits until the typist leaves the box, and nothing is sent
+    while the other date is still empty."""
+    _sign_in(page, live_server, manager)
+    page.goto(f"{live_server.url}/time-off/request/")
+    page.select_option("select[name=type]", label="Holiday")
+    page.evaluate("() => { window.samePage = true; }")
+    page.locator("#id_first_day").focus()
+    page.keyboard.type("03032027", delay=150)
+    page.locator("#id_last_day").focus()
+    page.keyboard.type("03032027", delay=150)
+    page.wait_for_timeout(500)
+    assert page.evaluate("() => window.samePage") is True         # still the page the dates were typed on
+    expect(page.locator("#id_first_day")).to_have_value("2027-03-03")
+    expect(page.locator("#id_last_day")).to_have_value("2027-03-03")
+    page.locator("select[name=part]").focus()                     # leaving the box sends the preview
+    expect(page.locator("table.preview-table")).to_contain_text("3 Mar")
+    assert page.evaluate("() => window.samePage") is None
