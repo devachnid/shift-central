@@ -13,8 +13,9 @@
 })();
 
 /* Selects and date inputs marked data-submit-on-change submit their form
- * when changed (the Rota's weeks and from, the Time off dialog's dates). No
- * inline onchange: the CSP forbids it.
+ * when changed (the Rota's weeks and from, the Time off dialog's dates), and
+ * text boxes marked data-submit-on-pause when the typing pauses (the same
+ * dialog's hours for a day). No inline onchange: the CSP forbids it.
  *
  * A date box "changes" at every keystroke that leaves a whole date, and at
  * some that leave none: the day typed into a box that already holds a date,
@@ -78,6 +79,21 @@
   document.addEventListener("focusout", function (e) {
     if (waiting && e.target === waiting) { send(waiting); }
   });
+
+  // A text box marked data-submit-on-pause (the hours typed against a day in
+  // the Time off dialog) submits its form once the typing pauses, so the
+  // total and the balance below follow what is typed. Longer than a date's
+  // pause: "7:30" is typed with a reach for the colon. A button pressed
+  // first wins: its own submit carries what was typed.
+  var PAUSE_TEXT = 600;
+  var textTimer = null;
+  document.addEventListener("input", function (e) {
+    var el = e.target;
+    if (!el.matches || !el.matches("[data-submit-on-pause]") || !el.form) { return; }
+    clearTimeout(textTimer);
+    textTimer = setTimeout(function () { send(el); }, PAUSE_TEXT);
+  });
+  document.addEventListener("submit", function () { clearTimeout(textTimer); }, true);
 })();
 
 /* Log out (forms marked data-logout) first stops this phone's notifications:
