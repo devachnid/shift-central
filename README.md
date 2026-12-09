@@ -292,6 +292,15 @@ Enabled before that, each reminder is recorded as "mail not configured" and not
 sent, and the request counts as reminded, so it is not reminded again; the daily
 flags (leavers, returns, the year end) are claimed the same way.
 
+Leave already approved in the old leave system is brought in once, from its CSV
+export, after the people and their hours are in:
+
+    deploy/manage import_old_leave --file /root/old-leave.csv --as you@example.org --dry-run
+    deploy/manage import_old_leave --file /root/old-leave.csv --as you@example.org
+
+The dry run prints what the real run would do and keeps nothing; a second run books
+nothing twice. See [Leave](docs/admin/leave.md#leave-already-approved-in-the-old-leave-system).
+
 `shift-central-push.timer` (every minute) sends the queued phone notifications.
 It is only worth enabling once the three `VAPID_*` settings are set (until then it
 does nothing); "Phone notifications" below has the steps. Copy the unit now and leave it
