@@ -716,7 +716,10 @@ and a count of the rows deleted in the old system, which are never booked.
   when the two differ.
 - A Holiday day that is a listed bank holiday takes the bank holiday allowance, as always.
 
-**What is left for you.** A row that is not approved in the old system; one that ended before
+**What is left for you.** A row that is not approved in the old system; one that needs an
+average day for someone whose weekly hours or days per week are not set (it would be booked at
+no cost, and typing the hours in later re-costs nothing: set them, then run the import again);
+one that ended before
 today (only leave still to come is imported, so an export of everything is safe to use); one whose start or end
 has a time of day (it is not whole days); a GP's row whose sessions do not come to whole
 sessions a day; a name that nobody here has, or that two people have; a leave type that is not

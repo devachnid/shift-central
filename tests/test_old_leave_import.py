@@ -124,6 +124,18 @@ def test_others_are_costed_here_and_a_different_old_figure_is_flagged(boss, sam)
     assert "7 h 30 min" in out[1].detail and "9 h" in out[1].detail and "average day" in out[1].detail
 
 
+def test_a_row_that_needs_an_average_day_nobody_can_work_out_is_left(boss, sam):
+    make_type("Holiday")
+    kim = make_person(first_name="Kim", last_name="Ng", weekly_hours=D("30"))            # no days per week
+    make_entry(kim, date(2027, 1, 4))                                                       # that week has a rota
+    out = old_import.run(boss, export(
+        line(1, "Kim Ng", "2027-01-04 00:00:00", "2027-01-05 00:00:00", "8.25"),          # costed from the rota
+        line(2, "Kim Ng", "2027-01-11 00:00:00", "2027-01-12 00:00:00", "7.50")))         # no rota: needs the average day
+    assert outcomes(out) == [(1, "booked"), (2, "left")]
+    assert "days per week" in out[1].detail and "run this again" in out[1].detail
+    assert Booking.objects.count() == 1
+
+
 def test_no_email_goes_out(boss, sam, django_capture_on_commit_callbacks):
     make_user_for(make_person(first_name="Lead", last_name="Kay"), is_all_teams_manager=True)
     with django_capture_on_commit_callbacks(execute=True):

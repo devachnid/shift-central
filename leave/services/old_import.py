@@ -15,7 +15,10 @@ What a day costs. A GP's days are fixed at the old system's sessions,
 4 h 10 min each, split evenly over the days: the sessions for a far-off
 day may not be on the GP rota yet, and a day with none would cost
 nothing. Everyone else is costed here (the rota, or an average day), and
-the old figure is reported beside it where the two differ.
+the old figure is reported beside it where the two differ. A row that
+needs an average day for someone whose weekly hours or days per week are
+not set is left: it would be booked at no cost, and nothing re-costs it
+when the hours are typed in later.
 
 A booking carries "Old leave system no. N." at the start of its manager
 note, which is how a second run knows row N is already here, whatever
@@ -170,13 +173,20 @@ def _book(user, row, matches):
     if last < timezone.localdate():
         raise _Left(f"it is in the past (it ended on {last:%-d %b %Y}); only leave still to come is imported")
     person, leave_type = _person(row, first, matches), _type(row)
+    cannot = f"{user.email} cannot book leave for {person.name}: it is their own, or someone they do not manage"
+    if not bookings.may_book(user, person):
+        raise _Left(cannot)
     days = list(Booking(first_day=first, last_day=last).days())
     costs, each = _gp_costs(row, days) if person.is_gp else (None, 0)
+    if not person.is_gp and not all(c.hours_known for c in bookings.preview(person, leave_type, first, last, Booking.Part.WHOLE)):
+        # Booked now it would cost nothing, and setting the hours afterwards re-costs no booking.
+        raise _Left(f"{person.name} has no weekly hours or days per week here, so an average day cannot be worked out; "
+                    "set them on the profile (Pay & time off) and run this again")
     try:
         booking = bookings.book(user, person, leave_type, first, last, Booking.Part.WHOLE,
                                 note=f"{MARK} {row.old_id}. {row.comment}".strip(), costs=costs, quiet=True)
     except PermissionDenied:
-        raise _Left(f"{user.email} cannot book leave for {person.name}: it is their own, or someone they do not manage") from None
+        raise _Left(cannot) from None
     except LeaveError as e:
         raise _Left(e.message) from None
     cost = list(booking.booking_days.all())
