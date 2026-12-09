@@ -145,6 +145,14 @@ def test_deleted_unapproved_timed_and_skipped_rows_are_not_booked(boss, sam):
     assert not Booking.objects.exists()
 
 
+def test_leave_already_gone_is_left_and_leave_under_way_is_booked(boss, sam):
+    out = old_import.run(boss, export(
+        line(1, "Sam Patel", "2026-10-05 00:00:00", "2026-10-07 00:00:00", "15.00"),      # ended in October; today is 2 Nov 2026
+        line(2, "Sam Patel", "2026-10-30 00:00:00", "2026-11-03 00:00:00", "15.00")))     # its last day is today
+    assert outcomes(out) == [(1, "left"), (2, "booked")] and "in the past" in out[0].detail and "6 Oct 2026" in out[0].detail
+    assert [b.last_day for b in Booking.objects.all()] == [date(2026, 11, 2)]
+
+
 def test_an_unknown_name_or_type_is_left_and_says_why(boss, sam):
     out = old_import.run(boss, export(
         line(1, "Nobody Here", "2027-01-04 00:00:00", "2027-01-05 00:00:00", "7.50"),

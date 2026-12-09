@@ -7,7 +7,9 @@ goes out.
 The export: one row a booking, fields split by ";", NULL written as \\0,
 rows ended by CRLF (a comment may hold a bare line break or a ";").
 start and end are midnights, and end is the morning after the last day.
-duration is hours, or sessions for a GP.
+duration is hours, or sessions for a GP. Only leave still to come is
+booked: a row that ended before today is left, whichever year it is in
+(nobody's 2026 is counted here).
 
 What a day costs. A GP's days are fixed at the old system's sessions,
 4 h 10 min each, split evenly over the days: the sessions for a far-off
@@ -26,6 +28,7 @@ from decimal import Decimal, InvalidOperation
 
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
+from django.utils import timezone
 
 from leave.models import Booking, LeaveType
 from leave.services import bookings, hours
@@ -164,6 +167,8 @@ def _book(user, row, matches):
     first, last = row.start.date(), row.end.date() - timedelta(days=1)
     if last < first:
         raise _Left("it ends before it starts")
+    if last < timezone.localdate():
+        raise _Left(f"it is in the past (it ended on {last:%-d %b %Y}); only leave still to come is imported")
     person, leave_type = _person(row, first, matches), _type(row)
     days = list(Booking(first_day=first, last_day=last).days())
     costs, each = _gp_costs(row, days) if person.is_gp else (None, 0)
