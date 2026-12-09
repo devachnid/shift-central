@@ -235,11 +235,12 @@ def _type_costs(user, rows, costs, note):
     return changes
 
 
-def book(user, person, leave_type, first, last, part, start=None, finish=None, description="", paid=None, note="", costs=None, base_url="", dates_only=False):
+def book(user, person, leave_type, first, last, part, start=None, finish=None, description="", paid=None, note="", costs=None, base_url="", dates_only=False, quiet=False):
     """A manager's booking, approved as it is made. `costs` is {day: seconds}
     typed on the Advanced tab; each becomes an override. Only a manager's
     typed figures count: a person booking their own leave is costed from
-    the rota."""
+    the rota. `quiet` sends the managers no email (the one-off import of
+    old leave, leave.services.old_import)."""
     if not may_book(user, person):
         raise PermissionDenied("you don't manage this person")
     if not access.can_manage(user, person):
@@ -261,8 +262,9 @@ def book(user, person, leave_type, first, last, part, start=None, finish=None, d
         reached, suffix = _trigger_after(person, before_level, dates_only)
         audit.record_as(user, "leave.booking", person.pk, {"booking": ("", describe(booking))},
                         note=("dates only (past schedule)" if dates_only else "booked by a manager") + suffix)
-    _trigger_mail(person, reached, base_url)
-    _after_apply(booking, days, base_url)
+    if not quiet:
+        _trigger_mail(person, reached, base_url)
+        _after_apply(booking, days, base_url)
     return booking
 
 

@@ -667,6 +667,76 @@ GPs are booked, requested and approved exactly like anyone else, with these diff
   whose leave goes below zero is on *Negative leave balances* like anyone else. Their
   statement shows a full-year figure such as 266.6667 h as 266 h 40 min.
 
+## Leave already approved in the old leave system
+
+Leave approved in the old leave system for dates after go-live is brought in **once**, from that
+system's CSV export, by a command on the server. It books each row as a manager's booking
+(approved, audited, on the grid and the statement like one typed on the Time off page) and
+sends no email. Copy the export to the server, then, as root:
+
+    deploy/manage import_old_leave --file /root/old-leave.csv --as you@example.org --dry-run
+    deploy/manage import_old_leave --file /root/old-leave.csv --as you@example.org
+
+`--as` is the email of the all-teams manager the bookings are recorded as made by. **Run the
+dry run first**: it prints exactly what the real run would, and keeps nothing. Delete the file
+from the server afterwards; it holds everyone's leave.
+
+**Do it after** the people are on the Staff list with their hours and days per week (an average
+day needs them), and the leave types and bank holidays have been looked over.
+
+**What it prints.** Every row of the export, under one of these headings, with the old
+system's id first:
+
+| Heading | What it means |
+|---|---|
+| Booked | The leave is here, and its cost agrees with the old system (or it is a GP's, see below) |
+| Booked, with a cost to check | The leave is here, and the hours it costs here differ from the old system's figure; both are shown. Open the booking and type the right figure in **Allowance used**, or leave it to be re-costed when the shift behind the leave is set ([What a day costs](#what-a-day-costs)) |
+| Left for you to enter by hand | Not booked; the line says why. Add it on the Time off page |
+| Already here from an earlier run | Booked by a run before this one, and left alone |
+
+and a count of the rows deleted in the old system, which are never booked.
+
+**What a day costs.**
+
+- **A GP's days are fixed at the old system's sessions, 4 h 10 min each**, the same number on
+  each day of the booking ("fixed at 2 sessions a day"), as a figure set by a manager. They are
+  not costed from the GP rota: the sessions for a day months away may not be there yet, and a
+  day with none would cost nothing. A fixed figure is never re-costed; change it with Edit.
+- **Everyone else is costed here**, from the rota, or on an average day where the week has no
+  rota yet (the line says how many days). The old system's hours are printed beside the figure
+  when the two differ.
+- A Holiday day that is a listed bank holiday takes the bank holiday allowance, as always.
+
+**What is left for you.** A row that is not approved in the old system; one that ended before
+today (only leave still to come is imported, so an export of everything is safe to use); one whose start or end
+has a time of day (it is not whole days); a GP's row whose sessions do not come to whole
+sessions a day; a name that nobody here has, or that two people have; a leave type that is not
+here (the old "Annual Leave" is Holiday; the others must have the same name here); leave that
+overlaps a booking already here; the leave of the manager named by `--as`, which is their own;
+and any row you name with `--skip`.
+
+- **`--skip 4478`** leaves a row out, by its id in the export. Use it for a row the export
+  cannot express, for example one booking that is part annual leave and part TOIL. Repeat it
+  for more.
+- **`--match "Old Name=work.email@example.org"`** says who a name in the export is, when the
+  old system holds a different name from Practice HR. Repeat it for more.
+
+**Running it again** books nothing twice: each booking carries "Old leave system no. 4127." at
+the start of its Manager notes, followed by the old comment, and a row whose number is already
+here is left alone, even if the booking has since been cancelled. (Keep the number if you edit
+the Manager notes. Without it a second run still cannot book the leave twice, because leave
+that overlaps is refused, but the row is listed under "Left for you to enter by hand".) So the
+export can be taken again on the day the old system is switched off, to pick up what was
+approved meanwhile.
+A row deleted or changed in the old system after it was imported is **not** followed: cancel or
+edit that booking on the Time off page.
+
+**Afterwards.** The person can read the Manager notes, so they see the old comment. The days
+are on the grid, and are in the next **Notify staff** like any other rota change. The Health
+card's *Leave costs to check* lists the days costed on an average day, and *Negative leave
+balances* anyone the imported leave takes below zero (the import, like any manager's booking,
+has no balance check).
+
 ## What is not here yet
 
 Left for later releases, so do not look for them. Sickness (instances, triggers, long
@@ -676,7 +746,8 @@ year-end flags, the payroll report and the one-page summaries are built: see
 
 - Repeating time off, a limit on how many can be off at once, notice periods, a second level of
   approval, delegating approval and automatic approval.
-- Importing FindMyShift bookings or balances. They are typed in as adjustments, as above.
+- Importing balances, or bookings from FindMyShift. Balances are typed in as adjustments, as above; only the old
+  leave system's approved future leave is imported ([above](#leave-already-approved-in-the-old-leave-system)).
 
 The Django admin (`/admin/leave/`) shows the bookings, days, adjustments, blackouts, leave types,
 bank holidays and the setting, **read-only**: nothing can be added, changed or deleted there, and a

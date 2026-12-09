@@ -128,6 +128,12 @@ early December 2026, so it is the dependency with a date.
     `shift-central-daily-flags.timer`, which sends the leaver, return and year-end emails
     at 08:25 every day; see [Absence and payroll](absence.md#the-daily-command).
 
+12. **Bring in the leave already approved in the old leave system**, once the hours and
+    allowances are in: copy its CSV export to the server and run
+    `deploy/manage import_old_leave --file <the file> --as <your email> --dry-run`, read what
+    it would do, then run it without `--dry-run`. It can be run again on a later export and
+    books nothing twice. See [Leave](leave.md#leave-already-approved-in-the-old-leave-system).
+
 When the Health card shows the feed green, no one needing hours, nobody in "not
 in the feed", and *Allowances to check* and *Contracts to look at in Practice HR* at 0,
 the foundation is ready for the rota grid. Then lay the rotas out
