@@ -55,6 +55,14 @@ One request goes to `PRACTICE_HR_URL` + `/api/v1/people` with the bearer token
   add up to more than 0. GPs have none. Bank staff on a contract for 0 hours, and someone
   between contracts, keep the hours typed here. It is recorded like any other change "from
   Practice HR". Days per week are still typed here.
+- **Each record's working patterns are copied**: every dated version of the person's
+  week, with a morning and an afternoon figure for each day worked, in hours, or in sessions
+  for a GP. The copy replaces what was held for that person, so a pattern removed in Practice
+  HR is removed here. A feed that does not carry patterns (an older Practice HR) leaves the
+  copy alone. The copy is what a day of leave costs by default
+  ([Leave](leave.md#what-a-day-costs)) and is shown on the profile's **Pay & time off** tab.
+  It is never edited here, a change to it re-costs no leave already booked, and it is not
+  in the Activity log: Practice HR records who changed a pattern.
 - The run is recorded: when it started and finished, whether it worked, how many
   people the feed held, and, if it failed, a message.
 
@@ -64,8 +72,8 @@ everyone whose contract carries leave terms
 has fallen due. Either step failing leaves the people read as they were and adds a few words
 to the run's message.
 
-**Never fetched:** date of birth, gender, phone numbers, address, NI number, pay,
-patterns and absences. HR holds them; this app does not need them.
+**Never fetched:** date of birth, gender, phone numbers, address, NI number, pay
+and absences. HR holds them; this app does not need them.
 
 New people arrive with the defaults: navy name colour, display order 100, and the three
 display switches ticked. A starter whose contract is in Practice HR arrives with their
@@ -88,7 +96,7 @@ a person's details.
 | `Practice HR unreachable` | A network failure, a wrong hostname, or Practice HR down. Open Practice HR's address in a browser; its tunnel hostname and its service must both be up. |
 | `PRACTICE_HR_URL is not https; the token was not sent` | The URL says `http://`. The token goes only over `https`, so use the public tunnel hostname, not `http://127.0.0.1:8322`. |
 | `Practice HR returned a non-JSON body for people` or `... has no 'people' list` | The address answers, but it is not the feed: a login page, a Cloudflare challenge, or the wrong site. |
-| `record N in the feed: missing or bad <field>` | The Nth person in Practice HR's feed lacks something this app requires, most often a **start date** (an employee with no employment start). Fix the record in Practice HR; until then **no one** is updated. It names the place and the field, never the value. `missing or bad contracts` is a contract of that person with a date, an amount or a leave step that cannot be read. |
+| `record N in the feed: missing or bad <field>` | The Nth person in Practice HR's feed lacks something this app requires, most often a **start date** (an employee with no employment start). Fix the record in Practice HR; until then **no one** is updated. It names the place and the field, never the value. `missing or bad contracts` is a contract of that person with a date, an amount or a leave step that cannot be read; `missing or bad patterns` is one of their working patterns with a date, a weekday or an amount that cannot be read. |
 | `allowances failed; see the journal` (after a good read) | The people were read, but working the allowances out failed, for everyone or for one person, who is skipped. The figures already held stand. `journalctl -u shift-central-hr-sync` names the person by number, never by name. The next run tries again. |
 | `unexpected error; see the journal` | Something not foreseen. `journalctl -u shift-central-hr-sync` (or `-u shift-central` for Sync now) has the traceback. |
 

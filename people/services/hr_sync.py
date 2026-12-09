@@ -8,7 +8,10 @@ people.Contract, replacing the person's rows; a record without the key
 leaves the copy alone. A person whose hours contracts in force add up to
 more than 0 has their weekly hours from them (5.4). After a good run the
 allowances are worked out from the copies
-(leave.services.entitlement.refresh)."""
+(leave.services.entitlement.refresh).
+
+Each record's `patterns` (PAT-09), the dated versions of the person's
+working week, are copied to people.WorkingPattern in the same way."""
 
 import logging
 from datetime import date, timedelta
@@ -19,7 +22,7 @@ from django.db.models import Q
 from django.utils import timezone
 
 from people.models import Allowance, AuditEntry, Contract, Person, SyncRun, Team
-from people.services import audit, contracts, profiles
+from people.services import audit, contracts, patterns, profiles
 from people.services.hr_client import HRClient, HRError
 
 log = logging.getLogger("people.hr_sync")
@@ -119,6 +122,7 @@ def _parse(record, position):
         fields["team_name"] = _field(record, "positions", _first_team, position=position)
     # None when the key is absent (an older Practice HR): the copy is left alone.
     fields["contracts"] = _field(record, "contracts", _contracts, position=position) if "contracts" in record else None
+    fields["patterns"] = _field(record, "patterns", patterns.parse, position=position) if "patterns" in record else None
     return employee_id, fields
 
 
@@ -165,6 +169,7 @@ def _apply(records, seen_at):
         employee_id, fields = _parse(record, position)
         team_name = fields.pop("team_name")
         sent = fields.pop("contracts")
+        sent_patterns = fields.pop("patterns")
         person = Person.objects.filter(hr_employee_id=employee_id).first()
         if team_name is None and person is not None:
             fields["team"] = person.team
@@ -191,6 +196,8 @@ def _apply(records, seen_at):
                     leaving.append(person)
         if sent is not None:
             _copy_contracts(person, sent)
+        if sent_patterns is not None:
+            patterns.copy(person, sent_patterns)
         _own_weekly_hours(person, today)
     return leaving
 

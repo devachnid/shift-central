@@ -45,6 +45,7 @@ All decisions were made by the practice manager during the interview on **29 Oct
 | D-37 | A worked-out allowance **counts at once** and is listed until a manager has checked it; checking can be made automatic later by a setting | Staff can book straight away; a manager sees every figure in the first year | LEAVE-01 |
 | D-38 | **Next year's allowance exists from the first day of this year** | Leave can be booked ahead at any time | LEAVE-01 |
 | D-39 | A GP's allowances are **whole sessions**, part-year figures included | Half-hour rounding would leave a GP minutes short of a session | LEAVE-10–12 |
+| D-40 | **Working patterns are read from Practice HR** as the default cost of a day of leave: always for a GP, and while the week has no rota for someone on hours | Leave is booked before the rota exists; Shift Central is where GP leave is costed and the GP rota only shows it (practice manager, December 2026) | PAT-09, LEAVE-05, 06 |
 
 ## Open questions
 

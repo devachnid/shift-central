@@ -18,7 +18,7 @@
     <tbody>
     {% for day, cost in days %}
     <tr><td>{{ day|date:"D j M" }}</td><td>{{ cost.seconds|hm }}</td>
-      <td class="field-help">{% if cost.placeholder %}average day{% elif cost.account == "bank_holiday" %}bank holiday allowance{% endif %}</td></tr>
+      <td class="field-help">{% if cost.source == "pattern" %}{% if cost.seconds %}working pattern{% else %}not worked on the working pattern{% endif %}{% elif cost.placeholder %}average day{% elif cost.account == "bank_holiday" %}bank holiday allowance{% endif %}</td></tr>
     {% endfor %}
     </tbody>
     <tfoot><tr><td>Total</td><td>{{ total|hm }}</td><td></td></tr></tfoot>

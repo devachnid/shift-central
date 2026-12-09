@@ -24,6 +24,10 @@
     {% if person.average_day %}<span class="field-help">Average day: {{ person.average_day }} h</span>{% endif %}
   </div>
   {% endif %}
+  <div class="field">
+    <label>Working pattern</label>
+    {% include "people/_working_pattern.html" %}
+  </div>
   <div class="field{% if form.leave_year_start.errors %} has-error{% endif %}">
     <label for="id_leave_year_start">{{ form.leave_year_start.label }}</label>
     {{ form.leave_year_start }}
@@ -94,6 +98,7 @@
   <dt>Days per week</dt><dd>{{ person.days_per_week|default:"—" }}</dd>
   <dt>Average day</dt><dd>{% if person.average_day %}{{ person.average_day }} h{% else %}—{% endif %}</dd>
   {% endif %}
+  <dt>Working pattern</dt><dd>{% include "people/_working_pattern.html" %}</dd>
   <dt>Leave year starts</dt><dd>{{ person.leave_year_start }}</dd>
   {% for year, allowance in allowance_rows %}
   <dt>Annual leave allowance {{ year.year }}</dt><dd>{% if allowance %}{{ allowance.annual_hours|plain_hours }} h{% else %}—{% endif %}</dd>

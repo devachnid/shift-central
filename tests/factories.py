@@ -141,3 +141,10 @@ def make_push_device(person, endpoint=None, **kw):
     kw.setdefault("p256dh", "BNcPublic")
     kw.setdefault("auth", "authsecret")
     return PushDevice.objects.create(person=person, endpoint=endpoint, **kw)
+
+
+def make_pattern(person, effective_from, days):
+    """days: {weekday: (am, pm)} in Practice HR's unit, hours or sessions."""
+    from people.models import WorkingPattern
+    return WorkingPattern.objects.create(person=person, effective_from=effective_from,
+                                         days={str(wd): [f"{am:.2f}", f"{pm:.2f}"] for wd, (am, pm) in sorted(days.items())})

@@ -19,7 +19,7 @@ from tests.factories import make_allowance, make_contract, make_person
 
 pytestmark = pytest.mark.django_db
 SAMPLE = Path(__file__).parent / "data" / "people_feed.json"
-SAMPLE_SHA256 = "4bf3b639cb705d048a9e9b5aa2c938adcc55ad80d63c563c9f8fccd2d8933940"
+SAMPLE_SHA256 = "7627162d02f7dfd19b14ada49059b918bbcd2cff92ffd6d25d839e87cc635ec3"
 
 
 class Feed:

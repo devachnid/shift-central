@@ -82,6 +82,7 @@ class BookingDay(models.Model):
     class Source(models.TextChoices):
         ROTA = "rota", "Rota"
         PLACEHOLDER = "placeholder", "Average day"
+        PATTERN = "pattern", "Working pattern"
         HALF = "half", "Half day"
         TIMES = "times", "Times"
         OVERRIDE = "override", "Set by a manager"
