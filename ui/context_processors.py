@@ -68,6 +68,12 @@ def _items(request, role, badges):
     items.append({"key": "notifications", "label": "Notifications", "icon": "bell", "url": "/notifications/",
                   "active": path.startswith("/notifications/"), "children": []})
     for item in items:
+        # A section with a fly-out lists every one of its pages there, the
+        # one its heading opens included: no page is reached from the heading
+        # alone. The phone's Menu shows the heading as a link already, so it
+        # leaves these out ("own").
+        if item["children"] and not any(child["url"] == item["url"] for child in item["children"]):
+            item["children"].insert(0, {"label": item["label"], "url": item["url"], "own": True})
         item["badge"] = badges.get(item["key"], 0)
         item["phone"] = item["key"] in PHONE_BAR
     return items

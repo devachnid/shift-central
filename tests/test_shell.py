@@ -95,3 +95,36 @@ def test_the_sidebar_names_its_links_and_the_dialog_is_labelled():
     body = _client_for(make_person()).get("/staff/").content.decode()
     assert 'aria-label="Staff"' in body and 'aria-label="Log out"' in body
     assert 'aria-labelledby="dialog-title"' in body
+
+
+def _flyouts(body):
+    """{section key: the hrefs in its fly-out}, read from the side panel."""
+    out = {}
+    for key, rest in re.findall(r'<div class="nav-item[^"]*" data-nav="([\w-]+)">(.*?)</div>\s*(?=<div class="nav-item|</nav>)', body, re.S):
+        flyout = re.search(r'<div class="nav-flyout">(.*)', rest, re.S)
+        heading = re.search(r'<a class="nav-link" href="([^"]+)"', rest).group(1)
+        out[key] = (heading, re.findall(r'href="([^"]+)"', flyout.group(1)) if flyout else [])
+    return out
+
+
+@pytest.mark.parametrize("manager", [False, True])
+def test_a_section_with_a_fly_out_lists_the_page_its_heading_opens(manager):
+    """Staff used to be reached from the heading and Allowances from the
+    fly-out; Rota the same. Every page of a section is now in its fly-out."""
+    body = _client_for(make_person(), is_all_teams_manager=manager).get("/staff/").content.decode()
+    flyouts = _flyouts(body)
+    assert "rota" in flyouts and "notices" in flyouts
+    for key, (heading, links) in flyouts.items():
+        assert not links or heading in links, key
+    assert flyouts["rota"][1][0] == "/rota/"
+    if manager:
+        assert flyouts["staff"][1] == ["/staff/", "/staff/allowances/"]
+    else:
+        assert flyouts["staff"][1] == []            # one page: no fly-out
+
+
+def test_the_phone_menu_does_not_list_a_sections_own_page_twice():
+    body = _client_for(make_person(), is_all_teams_manager=True).get("/staff/").content.decode()
+    menu = body[body.index('class="phone-menu-panel"'):]
+    assert menu.count('href="/staff/"') == 1 and menu.count('href="/rota/"') == 1
+    assert 'class="phone-menu-link" href="/staff/allowances/"' in menu

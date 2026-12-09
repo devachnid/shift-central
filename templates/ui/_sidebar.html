@@ -22,7 +22,7 @@
       {% for item in nav_items %}
       <div class="phone-menu-section">
         <a class="phone-menu-head{% if item.active %} is-active{% endif %}" href="{{ item.url }}">{{ item.label }}{% if item.badge %}<span class="nav-badge">{{ item.badge }}</span>{% endif %}</a>
-        {% for child in item.children %}<a class="phone-menu-link" href="{{ child.url }}"{% if child.dialog %} data-dialog{% endif %}>{{ child.label }}</a>{% endfor %}
+        {% for child in item.children %}{% if not child.own %}<a class="phone-menu-link" href="{{ child.url }}"{% if child.dialog %} data-dialog{% endif %}>{{ child.label }}</a>{% endif %}{% endfor %}
       </div>
       {% endfor %}
       <form method="post" action="{% url 'logout' %}" data-logout data-unsubscribe-url="{% url 'push-unsubscribe' %}">{% csrf_token %}
