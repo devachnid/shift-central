@@ -1,5 +1,5 @@
 """The one writer of cells (spec, section 4). Every function here checks
-access.can_manage for each person touched before any write, records a
+access.can_schedule for each person touched before any write, records a
 DayChange before a day's first unnotified change, applies the change and
 audits one row per cell, all in one transaction. Partial writes never
 happen: a refusal raises before the transaction opens."""
@@ -130,13 +130,13 @@ def _people(user, ids):
     people = {p.pk: p for p in Person.objects.filter(pk__in=set(ids))}
     for pk in set(ids):
         person = people.get(pk)
-        if person is None or not access.can_manage(user, person):
+        if person is None or not access.can_schedule(user, person):
             raise PermissionDenied("you can't edit this person's rota")
     return people
 
 
 def _check(user, person):
-    if not access.can_manage(user, person):
+    if not access.can_schedule(user, person):
         raise PermissionDenied("you can't edit this person's rota")
 
 
@@ -373,7 +373,7 @@ def paste(user, anchor, block, mode, row_order):
             skipped += 1
             continue
         person = people.get(row_order[start + r])
-        if person is None or not access.can_manage(user, person):
+        if person is None or not access.can_schedule(user, person):
             skipped += 1
             continue
         for d, items in enumerate(cells if isinstance(cells, list) else []):

@@ -54,10 +54,20 @@ def test_a_team_manager_cannot_write_another_teams_cell_or_their_own(world):
     assert Entry.objects.count() == 0
 
 
-def test_an_all_teams_manager_writes_anyone_but_themselves(world):
+def test_an_all_teams_manager_writes_anyone_themselves_included(world):
+    """The practice manager has nobody above them to enter their shifts."""
     entries.set_cell_text(world["boss"], world["nurse"], MON, "08:00-12:00")
+    entries.set_cell_text(world["boss"], world["boss"].person, MON, "08:00-12:00")
+    assert Entry.objects.filter(person=world["boss"].person, day=MON).count() == 1
+
+
+def test_a_team_manager_still_cannot_write_their_own_row(world):
     with pytest.raises(PermissionDenied):
-        entries.set_cell_text(world["boss"], world["boss"].person, MON, "08:00-12:00")
+        entries.set_cell_text(world["u_lead"], world["lead"], MON, "08:00-12:00")
+
+
+def test_an_all_teams_managers_own_leave_still_waits_for_another_manager(world):
+    assert not bookings.may_book(world["boss"], world["boss"].person)
 
 
 def test_a_day_change_is_recorded_once_with_the_text_before(world):

@@ -60,6 +60,15 @@ def can_manage(user, person):
     return person.team_id is not None and can_manage_team(user, person.team)
 
 
+def can_schedule(user, person):
+    """Writing a person's rota row: anyone the user manages, and, for an
+    all-teams manager, their own row too. The practice manager has nobody
+    above them to enter their shifts; their leave still waits for another
+    manager (can_manage), and a team manager's own row is still another
+    manager's to write."""
+    return can_manage(user, person) or (is_all_teams(user) and is_self(user, person))
+
+
 def managed_people(user):
     """Everyone the user has manager access over, themselves included where
     they manage their own team (the lead nurse sees Nursing's list in full);

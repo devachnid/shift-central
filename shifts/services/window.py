@@ -104,7 +104,7 @@ def payload(user, start, weeks, filters):
     manager = access.is_manager(user)
     all_teams = access.is_all_teams(user)
     # Who is editable is decided once here, not per row through
-    # access.can_manage (a query each); the two must agree, a test checks it.
+    # access.can_schedule (a query each); the two must agree, a test checks it.
     managed_team_ids = (set(access.managed_teams(user).values_list("pk", flat=True))
                         if manager and not all_teams else set())
     people = _filtered(visible_people(user, first, last, manager), filters, first, last)
@@ -130,7 +130,7 @@ def payload(user, start, weeks, filters):
         rows.append({
             "person": p.pk, "name": p.name, "colour": p.name_colour, "job_title": p.job_title,
             "team": p.team.name if p.team else "", "is_gp": p.is_gp,
-            "editable": manager and (me is None or p.pk != me.pk) and (all_teams or p.team_id in managed_team_ids),
+            "editable": manager and (all_teams or ((me is None or p.pk != me.pk) and p.team_id in managed_team_ids)),
             "cells": {day: [serialize.entry(e) for e in sorted(es, key=lambda e: e.position)]
                       for day, es in by_cell.get(p.pk, {}).items()},
             "sessions": sessions.get(p.pk, {}),

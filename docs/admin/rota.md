@@ -12,9 +12,10 @@ Save button: each change is written the moment you leave the cell, and the grid
 shows what the server stored, so what you see is what is on record.
 
 **You can edit the people you manage, and nobody else.** A team manager edits
-their team's rows, an all-teams manager everyone's, and **nobody edits their own
-row**: another manager enters a manager's shifts, as another manager approves
-their leave. A row you cannot edit is drawn the same and simply does not respond
+their team's rows and an all-teams manager everyone's, **their own row included**:
+the practice manager has nobody above them to enter their shifts. A team manager
+does not edit their own row; another manager enters their shifts. Leave is
+different for everyone: a manager's own leave always waits for another manager. A row you cannot edit is drawn the same and simply does not respond
 to clicks.
 
 **Every change is remembered, and staff are told when you choose.** Each change

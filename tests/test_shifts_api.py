@@ -199,7 +199,7 @@ def test_saving_options_drops_unknown_keys_and_coerces_values(world):
     assert "nonsense" not in GridOptions.objects.get(user=world["lead"].user).data
 
 
-def test_editable_agrees_with_can_manage_for_every_kind_of_viewer(world):
+def test_editable_agrees_with_can_schedule_for_every_kind_of_viewer(world):
     make_person(first_name="Teamless", team=None)
     boss = make_user_for(make_person(first_name="Boss", team=world["nurse"].team), is_all_teams_manager=True)
     staff = make_user_for(world["nina"])
@@ -208,7 +208,7 @@ def test_editable_agrees_with_can_manage_for_every_kind_of_viewer(world):
         body = window.payload(viewer, MON, 1, {})
         assert len(body["rows"]) >= 5
         for row in body["rows"]:
-            assert row["editable"] == access.can_manage(viewer, Person.objects.get(pk=row["person"])), (viewer, row["name"])
+            assert row["editable"] == access.can_schedule(viewer, Person.objects.get(pk=row["person"])), (viewer, row["name"])
         assert body["can_edit"] == access.is_manager(viewer)
 
 
