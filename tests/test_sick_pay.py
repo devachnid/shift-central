@@ -252,7 +252,7 @@ def test_the_payroll_report_splits_the_months_sickness_by_pay():
     assert (feb.sick_full, feb.sick_half, feb.sick_ssp) == (MONTH - 20 * DAY, 10 * DAY - (MONTH - 20 * DAY), 0)
     assert feb.sick_full + feb.sick_half + feb.sick_ssp == feb.sickness
     assert not rows[q.pk].sick_pay_tracked and rows[q.pk].sick_full == 0
-    assert xlsx._row(feb, [])[11:14] != [None, None, None] and xlsx._row(rows[q.pk], [])[11:14] == [None, None, None]
+    assert None not in xlsx._row(feb, [])[-3:] and xlsx._row(rows[q.pk], [])[-3:] == [None, None, None]
     body = _manager().get("/reports/payroll/?month=2026-02").content.decode()
     assert "full pay 12 h 30 min" in body and "half pay 62 h 30 min" in body
 

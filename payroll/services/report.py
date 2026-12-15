@@ -12,7 +12,7 @@ from django.utils import timezone
 
 from leave.models import Booking, BookingDay
 from leave.services import hours, leavers, sessions, sick_pay
-from people.models import Person
+from people.models import Contract, Person
 from people.services import access
 from shifts.models import Entry, GpSession
 
@@ -167,6 +167,7 @@ def rows(people, month):
     for pid in (Booking.objects.filter(person_id__in=pks, status__in=Booking.ACTIVE, dates_only=False, type__sickness=True,
                                        first_day__lte=last, last_day__gte=first).values_list("person_id", flat=True)):
         instances[pid] = instances.get(pid, 0) + 1
+    with_scheme = set(Contract.objects.filter(person_id__in=pks).exclude(sick_pay=[]).values_list("person_id", flat=True))
     out = []
     for p in people:
         r = Row(person=p, team=p.team.name if p.team else "—")
@@ -202,7 +203,7 @@ def rows(people, month):
                 r.paid_leave += cost
         r.sickness_instances = instances.get(p.pk, 0)
         sick = {bd.booking_id for bd in days_of.get(p.pk, ()) if bd.booking.type.sickness}
-        taken = sick_pay.shares(p) if sick else None         # None too for someone with no scheme
+        taken = sick_pay.shares(p) if sick and p.pk in with_scheme else None
         if taken is not None:
             r.sick_pay_tracked = True
             for share in taken:

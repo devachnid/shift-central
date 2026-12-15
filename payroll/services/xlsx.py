@@ -6,8 +6,8 @@ from django.utils import timezone
 from exports import xlsx
 from payroll.services import report
 
-FIXED = ["Name", "Team", "Worked", "Paid leave", "Total to pay", "Paid overtime", "Unpaid leave", "Sickness", "Sickness instances", "TOIL taken", "Leave days",
-         "Sickness on full pay", "Sickness on half pay", "Sickness, statutory sick pay only"]
+FIXED = ["Name", "Team", "Worked", "Paid leave", "Total to pay", "Paid overtime", "Unpaid leave", "Sickness", "Sickness instances", "TOIL taken", "Leave days"]
+SICK_PAY = ["Sickness on full pay", "Sickness on half pay", "Sickness, statutory sick pay only"]       # last, so the columns before them stay put
 
 
 def _hours_field(field_name):
@@ -25,19 +25,19 @@ def _cell(value, field_name):
 
 def _row(r, names):
     out = [r.person.name, r.team, xlsx.Hours(r.worked), xlsx.Hours(r.paid_leave), xlsx.Hours(r.total), xlsx.Hours(r.paid_overtime),
-           xlsx.Hours(r.unpaid), xlsx.Hours(r.sickness), r.sickness_instances, xlsx.Hours(r.toil_taken), r.leave_half_days / 2,
-           *((xlsx.Hours(r.sick_full), xlsx.Hours(r.sick_half), xlsx.Hours(r.sick_ssp)) if r.sick_pay_tracked else (None, None, None))]
+           xlsx.Hours(r.unpaid), xlsx.Hours(r.sickness), r.sickness_instances, xlsx.Hours(r.toil_taken), r.leave_half_days / 2]
     for name in names:
         slot = r.types.get(name, {"days": 0, "seconds": 0})
         out += [slot["days"], xlsx.Hours(slot["seconds"])]
     out += [r.started, r.leaves, None if r.leaver_balance is None else xlsx.Hours(r.leaver_balance)]
+    out += [xlsx.Hours(r.sick_full), xlsx.Hours(r.sick_half), xlsx.Hours(r.sick_ssp)] if r.sick_pay_tracked else [None, None, None]
     return out
 
 
 def build(month, rows, names, corrections, run, only=None):
     """`only`: the person the page was filtered to, named in the title so a
     one-person sheet is never mistaken for the month's."""
-    header = FIXED + [h for name in names for h in (f"{name} (days)", f"{name} (hours)")] + ["Started", "Leaves", "Leaver's leave remaining"]
+    header = FIXED + [h for name in names for h in (f"{name} (days)", f"{name} (hours)")] + ["Started", "Leaves", "Leaver's leave remaining"] + SICK_PAY
     status = f"Sent {timezone.localtime(run.sent_at):%-d %b %Y}" if run else "Draft"
     title = f"{month:%B %Y} — {status}" + (f" — {only.name} only" if only is not None else "")
     payroll = [[title] + [None] * (len(header) - 1)] + [_row(r, names) for r in rows]

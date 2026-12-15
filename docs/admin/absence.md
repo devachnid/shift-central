@@ -235,7 +235,7 @@ entries and anything that is not a sickness type do not count.
 - On the **sickness summary**: each person's *Full pay left* and *Half pay left* as at the end of the range
   ("17.7 of 21.7" days), and how each listed entry is paid. Both are in the PDF and the Excel.
 - On the **payroll report**: under a person's *Sickness* hours, the hours of the month on full pay, on half pay
-  and with statutory sick pay only; three columns in the Excel. They are blank for someone with no scheme. A
+  and with statutory sick pay only; three columns at the end of the Excel. They are blank for someone with no scheme. A
   month sent to the bureau before this was reported shows no correction for it.
 
 Nothing is stored: every figure is worked out from the sickness entries and the scheme each time, so correcting
