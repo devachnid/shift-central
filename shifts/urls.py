@@ -1,6 +1,6 @@
 from django.urls import path
 
-from shifts.views import api, dialogs, grid, open_shifts, reports, today
+from shifts.views import api, dialogs, grid, open_shifts, reports, staffing, today
 
 urlpatterns = [
     path("rota/api/window/", api.window_view, name="api-window"),
@@ -36,4 +36,8 @@ urlpatterns = [
     path("rota/templates/<int:pk>/apply/", dialogs.template_apply, name="rota-template-apply"),
     path("rota/templates/<int:pk>/rename/", dialogs.template_rename, name="rota-template-rename"),
     path("rota/templates/<int:pk>/delete/", dialogs.template_delete, name="rota-template-delete"),
+    path("settings/staffing-rules/", staffing.index, name="staffing-rules"),
+    path("settings/staffing-rules/add/", staffing.add, name="staffing-rule-add"),
+    path("settings/staffing-rules/<int:pk>/edit/", staffing.edit, name="staffing-rule-edit"),
+    path("settings/staffing-rules/<int:pk>/delete/", staffing.delete, name="staffing-rule-delete"),
 ]

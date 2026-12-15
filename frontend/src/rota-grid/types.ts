@@ -47,9 +47,13 @@ export interface Options {
 export interface WindowJson {
   from: string; weeks: number; days: DayJson[]; rows: Row[]; departments: Department[];
   common: Shape[]; recent: Shape[]; options: Options; unnotified: number; can_edit: boolean;
+  /** Days short of a staffing rule: one sentence a rule, keyed by date. A day in order is absent. */
+  alerts?: Record<string, string[]>;
 }
 
-export interface Changed { cells: Record<string, Record<string, EntryJson[]>>; skipped: number; skipped_days?: number; unnotified: number }
+export interface Changed { cells: Record<string, Record<string, EntryJson[]>>; skipped: number; skipped_days?: number; unnotified: number;
+  /** The staffing alerts of every day this change wrote; an empty list clears the day. */
+  alerts?: Record<string, string[]> }
 /** A block cell is its items; or a string, text from outside the island
  *  (one item per line) that the server parses; or null for a cell the copy
  *  did not take (a day hidden in the grid, a cell left out of the

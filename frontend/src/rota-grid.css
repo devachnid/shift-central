@@ -8,6 +8,11 @@
 .rota-grid thead th { background: var(--ground); color: var(--ink-soft); font-weight: 700; text-align: center; height: 32px; position: sticky; top: 0; z-index: 3; cursor: pointer; }
 .rota-grid thead th.is-today, .rota-grid td.is-today { background: var(--today); }
 .rota-grid thead th.is-weekend { color: var(--muted); }
+.rota-alert { position: relative; margin-left: 6px; }
+.rota-grid thead th.has-open-alert { z-index: 5; }   /* its list lies over the headers either side */
+.rota-alert-mark { all: unset; cursor: pointer; color: var(--warning); font-weight: 700; font-size: var(--fs-xs); padding: 0 4px; border-radius: 3px; background: var(--warning-soft); }
+.rota-alert-mark:focus-visible { outline: 2px solid var(--navy); }
+.rota-alert-list { position: absolute; top: 100%; left: 50%; transform: translateX(-50%); z-index: 6; margin: 4px 0 0; padding: 6px 10px 6px 22px; min-width: 240px; text-align: left; font-weight: 400; font-size: var(--fs-sm); color: var(--ink); background: var(--surface); border: 1px solid var(--warning); border-radius: 4px; box-shadow: 0 8px 30px var(--shadow); cursor: default; }
 .rota-grid .rota-name { position: sticky; left: 0; z-index: 2; background: var(--surface); text-align: left; min-width: 150px; width: 150px; padding: 6px; }
 .rota-grid .rota-name-head { position: sticky; left: 0; z-index: 4; }
 .rota-grid:not(.is-float) thead th, .rota-grid:not(.is-float) .rota-name, .rota-grid:not(.is-float) .rota-name-head { position: static; }

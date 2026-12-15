@@ -74,3 +74,18 @@ export function RowHoursLine({ row }: { row: Row }) {
     </div>
   );
 }
+
+/** In a day's column header: a warning with the number of staffing rules the
+ *  day falls short of. The rules are its tooltip, and a click lists them
+ *  under the header for anyone not using a mouse pointer. */
+export function DayAlerts({ said, open, onToggle }: { said: string[] | undefined; open: boolean; onToggle: () => void }) {
+  if (!said || !said.length) return null;
+  const label = `${said.length} staffing ${said.length === 1 ? "rule" : "rules"} not met`;
+  return (
+    <span class="rota-alert">
+      <button type="button" class="rota-alert-mark" title={said.join("\n")} aria-label={label} aria-expanded={open}
+              onMouseDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); onToggle(); }}>⚠ {said.length}</button>
+      {open ? <ul class="rota-alert-list" role="status" onClick={(e) => e.stopPropagation()}>{said.map((s) => <li key={s}>{s}</li>)}</ul> : null}
+    </span>
+  );
+}

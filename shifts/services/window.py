@@ -10,7 +10,7 @@ from leave.services import serialize as leave_serialize
 from people.models import Contract, Department, Person
 from people.services import access, contracts
 from shifts.models import DayChange, Entry, GpSession
-from shifts.services import common, options, serialize
+from shifts.services import common, options, serialize, staffing
 
 MAX_WEEKS = 20
 DAY_LABEL = "%a. %b. {d}"
@@ -171,5 +171,7 @@ def payload(user, start, weeks, filters):
         "recent": common.recent(user) if manager else [],
         "options": opts,
         "unnotified": payload_unnotified(user, manager),
+        # Days short of a staffing rule, whoever is filtered out of the rows.
+        "alerts": staffing.alerts(user, days, today) if manager else {},
         "can_edit": manager,
     }

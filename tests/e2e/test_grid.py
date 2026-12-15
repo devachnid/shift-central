@@ -101,3 +101,34 @@ def test_hours_against_contract_under_the_name_follow_the_typing(page, live_serv
     assert page.locator("th.rota-name:has-text('Lead') .rota-hours").count() == 0     # not a row this manager schedules
     if os.environ.get("E2E_SHOT"):
         page.screenshot(path=os.environ["E2E_SHOT"])
+
+
+def test_a_staffing_rule_is_set_in_settings_and_its_alert_follows_the_typing(page, live_server, manager):
+    _sign_in(page, live_server, manager)
+    page.goto(f"{live_server.url}/settings/staffing-rules/")
+    page.click("text=Add rule +")
+    page.select_option("#id_team", label="Reception")
+    page.select_option("#id_kind", "start_by")
+    page.fill("#id_minimum", "1")
+    page.fill("#id_time", "08:00")
+    if os.environ.get("E2E_SHOT"):
+        page.screenshot(path=os.environ["E2E_SHOT"].replace(".png", "-dialog.png"))
+    page.click("button:has-text('Add rule')")
+    expect(page.locator("table.table")).to_contain_text("At least 1 starting by 08:00")
+
+    page.goto(f"{live_server.url}/rota/?from={MON}")
+    page.wait_for_selector("table.rota-grid")
+    monday = page.locator("table.rota-grid thead th").nth(1)
+    mark = monday.locator(".rota-alert-mark")
+    expect(mark).to_have_attribute("aria-label", "1 staffing rule not met")
+    mark.click()
+    expect(monday.locator(".rota-alert-list")).to_have_text("Reception: 0 of 1 starting by 08:00")
+    if os.environ.get("E2E_SHOT"):
+        page.screenshot(path=os.environ["E2E_SHOT"])
+    expect(page.locator("table.rota-grid thead th").nth(6).locator(".rota-alert-mark")).to_have_count(0)   # Saturday: not one of its days
+    cell = page.locator("tr:has(th.rota-name:has-text('Nina')) td").first
+    cell.click()
+    page.keyboard.type("08:00-16:00")
+    page.keyboard.press("Enter")
+    expect(mark).to_have_count(0)                                    # met: the warning goes without a reload
+    expect(page.locator("table.rota-grid thead th").nth(2).locator(".rota-alert-mark")).to_have_count(1)   # Tuesday still short

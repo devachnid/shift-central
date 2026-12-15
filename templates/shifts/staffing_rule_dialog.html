@@ -1,0 +1,30 @@
+{% extends "ui/_dialog.html" %}
+{% block dialog_title %}{% if row %}Edit staffing rule{% else %}Add staffing rule{% endif %}{% endblock %}
+{% block dialog_body %}
+<form method="post" action="{% if row %}{% url 'staffing-rule-edit' row.pk %}{% else %}{% url 'staffing-rule-add' %}{% endif %}" data-dialog-form>
+  {% csrf_token %}
+  {% for e in form.non_field_errors %}<p class="flash flash-error">{{ e }}</p>{% endfor %}
+  <div class="field-row">
+    <div class="field{% if form.team.errors %} has-error{% endif %}"><label for="id_team">Team</label>{{ form.team }}{% for e in form.team.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+    <div class="field{% if form.department.errors %} has-error{% endif %}"><label for="id_department">Department</label>{{ form.department }}{% for e in form.department.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+  </div>
+  <p class="field-help">A team counts the people in it. A department counts the shifts tagged with it, which is how a site is told apart (Reception PMC, Reception AG). Both together count that team's shifts in that department.</p>
+  <div class="field-row">
+    <div class="field{% if form.minimum.errors %} has-error{% endif %}"><label for="id_minimum">At least (people)</label>{{ form.minimum }}{% for e in form.minimum.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+    <div class="field{% if form.kind.errors %} has-error{% endif %}"><label for="id_kind">The rule</label>{{ form.kind }}{% for e in form.kind.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+  </div>
+  <div class="field-row">
+    <div class="field{% if form.time.errors %} has-error{% endif %}"><label for="id_time">Time</label>{{ form.time }}{% for e in form.time.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+    <div class="field{% if form.until.errors %} has-error{% endif %}"><label for="id_until">To (present all through only)</label>{{ form.until }}{% for e in form.until.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+  </div>
+  <p class="field-help">Starting by 08:00 counts shifts that start at 08:00 or earlier. Working until 18:30 counts shifts that end at 18:30 or later. Present all through needs that many people on shift at every moment between the two times. Working that day needs no time.</p>
+  <fieldset class="field"><legend>Days</legend>
+    <div class="field-row">{% for box in form.weekdays %}<label class="check">{{ box.tag }} {{ box.choice_label }}</label>{% endfor %}</div>
+    {% for e in form.weekdays.errors %}<p class="field-error">{{ e }}</p>{% endfor %}
+  </fieldset>
+  <label class="check">{{ form.count_wfh }} Count people working from home</label>
+  <label class="check">{{ form.active }} Switched on</label>
+  <div class="field{% if form.note.errors %} has-error{% endif %}"><label for="id_note">Note</label>{{ form.note }}{% for e in form.note.errors %}<p class="field-error">{{ e }}</p>{% endfor %}</div>
+  <button class="btn btn-dark">{% if row %}Save changes{% else %}Add rule{% endif %}</button>
+</form>
+{% endblock %}

@@ -67,6 +67,7 @@ requirements' table.
 | Staff › Allowances: confirm and change allowance figures | No | Their team's people | Everyone but themselves |
 | Book, edit, approve, decline or cancel leave; Adjust; Add hours change (where the year is typed) | No | Their team's people | Everyone but themselves |
 | Bank holidays, Blackouts, Leave types | No | Yes | Yes |
+| Staffing rules | No | Their own teams' rules; sees department-only rules too | Every rule |
 | Leave settings | No | Yes, except the *Allowances worked out from a contract* choice | Yes, including that choice, which only an all-teams manager changes |
 | Leave report | Their own row | Their team's people and themselves | Everyone |
 | Log in logs | No | No | Yes |

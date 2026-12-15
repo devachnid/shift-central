@@ -20,7 +20,7 @@ LEAVE_SETTING_MODELS = {"leave.bankholiday": "Bank holiday", "leave.blackout": "
                         "leave.leavetype": "Leave type", "leave.leavesetting": "Leave settings",
                         "payroll.payrollrun": "Payroll", "shifts.openshift": "Open shift",
                         "messaging.message": "Message", "messaging.notice": "Notice",
-                        "uploads.sharedfile": "Shared file"}
+                        "uploads.sharedfile": "Shared file", "shifts.staffingrule": "Staffing rule"}
 
 
 def _pk(value):
