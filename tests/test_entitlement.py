@@ -26,13 +26,20 @@ def _one(person, **kw):
     return period
 
 
+def _first(person, **kw):
+    """The period from the leave year's first day, whatever follows it."""
+    result = _year(person, **kw)
+    assert result.ok, result.reason
+    return result.periods[0]
+
+
 def _fmt(period):
     return hours.fmt(hours.from_hours(period.annual)), hours.fmt(hours.from_hours(period.bank_holiday))
 
 
 # --- service ------------------------------------------------------------------------------
 
-def test_service_is_complete_years_on_the_first_day_of_the_leave_year():
+def test_service_is_complete_years_to_a_day():
     start = date(2025, 6, 1)
     assert entitlement.service_years(start, date(2026, 1, 1)) == 0
     assert entitlement.service_years(start, date(2027, 1, 1)) == 1        # 1 complete year on 1 Jan 2027
@@ -65,7 +72,7 @@ def test_full_time_with_one_complete_year():
 def test_part_time_under_a_year():
     sam = make_person(start_date=date(2026, 6, 1))
     make_contract(sam, "22.5", steps=RECEPTION)
-    p = _one(sam)
+    p = _first(sam)                                      # to 31 May; a year is completed on 1 June
     assert _fmt(p) == ("99 h", "36 h")
     assert p.working[0] == "22 days (no complete years on 1 Jan 2027) × 22.5 h ÷ 5 = 99 h"
 
@@ -81,7 +88,7 @@ def test_a_quarter_hour_rounds_up_to_the_half_hour():
 def test_under_a_quarter_hour_rounds_down():
     sam = make_person(start_date=date(2026, 6, 1))
     make_contract(sam, "18.8", steps=RECEPTION)          # 22 × 18.8 ÷ 5 = 82.72 h; 8 × 18.8 ÷ 5 = 30.08 h
-    assert _fmt(_one(sam)) == ("82 h 30 min", "30 h")
+    assert _fmt(_first(sam)) == ("82 h 30 min", "30 h")
 
 
 def test_a_partner_on_6_sessions():
@@ -206,11 +213,46 @@ def test_a_day_with_no_contract_starts_no_period_and_is_a_gap():
     assert result.ok and len(result.periods) == 1 and result.gaps == (date(2027, 7, 1),)
 
 
-def test_a_step_reached_in_the_year_waits_for_the_next_leave_year():
+def test_a_step_reached_in_the_year_starts_on_the_anniversary():
+    """It used to wait for the next leave year (amended December 2026)."""
     sam = make_person(start_date=date(2026, 6, 1))
     make_contract(sam, "37.5", steps=RECEPTION)
-    assert _one(sam).annual == D("165")                      # 22 days all of 2027, though a year is reached on 1 June
-    assert _one(sam, year=date(2028, 1, 1)).annual == D("172.5")
+    before, after = _year(sam).periods
+    assert (before.from_day, before.annual, before.step) == (Y27, D("165"), False)          # 22 days to 31 May
+    assert (after.from_day, after.annual, after.step) == (date(2027, 6, 1), D("172.5"), True)   # 23 from the anniversary
+    assert after.working[0] == "23 days (1 complete year on 1 Jun 2027) × 37.5 h ÷ 5 = 172 h 30 min"
+    assert (after.bank_holiday, after.weekly_hours) == (before.bank_holiday, before.weekly_hours)
+    assert _one(sam, year=date(2028, 1, 1)).annual == D("172.5")                           # and all of the year after
+
+
+def test_an_anniversary_that_reaches_no_step_starts_no_period():
+    sam = make_person(start_date=date(2024, 6, 1))           # 2 complete years, then 3: still the 1-year figure
+    make_contract(sam, "37.5", steps=RECEPTION)
+    assert _one(sam).annual == D("172.5")
+    plain = make_person(first_name="Plain", start_date=date(2026, 6, 1))
+    make_contract(plain, "37.5")                             # no steps at all
+    assert _one(plain).annual == D("165")
+
+
+def test_a_step_and_a_new_contract_on_the_same_day_is_a_change_of_contract():
+    sam = make_person(start_date=date(2026, 6, 1))
+    make_contract(sam, "37.5", steps=RECEPTION, to_day=date(2027, 5, 31))
+    make_contract(sam, "30", steps=RECEPTION, from_day=date(2027, 6, 1))
+    before, after = _year(sam).periods
+    assert (after.from_day, after.annual, after.step) == (date(2027, 6, 1), D("138"), False)    # 23 days at 30 h; a manager looks
+
+
+def test_a_29_february_starter_completes_a_year_on_1_march():
+    assert entitlement.anniversaries(date(2024, 2, 29), Y27, date(2027, 12, 31)) == [date(2027, 3, 1)]
+    assert entitlement.anniversaries(date(2024, 2, 29), date(2028, 1, 1), date(2028, 12, 31)) == [date(2028, 2, 29)]
+    assert entitlement.service_years(date(2024, 2, 29), date(2027, 2, 28)) == 2
+    assert entitlement.service_years(date(2024, 2, 29), date(2027, 3, 1)) == 3
+
+
+def test_a_year_completed_on_the_leave_years_first_day_is_one_period():
+    sam = make_person(start_date=date(2026, 1, 1))
+    make_contract(sam, "37.5", steps=RECEPTION)
+    assert _one(sam).annual == D("172.5")
 
 
 # --- not worked out ------------------------------------------------------------------------
@@ -294,3 +336,13 @@ def test_the_years_covered_leave_out_one_that_ended_before_launch():
     sam = make_person()
     assert entitlement.covered(sam) == [Y27]
     assert entitlement.covered(sam, date(2027, 1, 1)) == [Y27, date(2028, 1, 1)]
+
+
+def test_an_anniversary_inside_a_gap_is_not_a_second_gap():
+    from leave.services.entitlement import periods
+    from types import SimpleNamespace as C
+    from decimal import Decimal
+    one = C(from_day=date(2025, 6, 1), to_day=date(2026, 3, 31), unit="hours", weekly_amount=Decimal("37.5"),
+            full_time_weekly=Decimal("37.5"), leave_base=Decimal("22"), leave_steps=[[1, "23.00"]])
+    got = periods([one], date(2025, 6, 1), None, date(2026, 1, 1), 8)
+    assert got.gaps == (date(2026, 4, 1),)                   # 1 June 2026, a year of service, falls inside it

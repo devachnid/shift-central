@@ -55,7 +55,7 @@ def _timed_leave_shift(person, day, covered):
 @login_required
 def shift(request, person_pk, day, entry_pk=None):
     person = get_object_or_404(Person, pk=person_pk)
-    if not access.can_manage(request.user, person):
+    if not access.can_schedule(request.user, person):
         raise PermissionDenied
     try:
         day = window.parse_day(day)

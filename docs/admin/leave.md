@@ -63,11 +63,12 @@ a manager needs, all worked out for them:
 
 - The weeks are counted from the person's start date, or the year's start if they were
   already here, to their finish date, or the year's end. **A part week counts as a whole
-  week.**
+  week, and a year is 52 weeks, never 53**: 365 days is 52 weeks and a day, and the odd
+  day (the split first and last weeks) is not a week of its own. Someone here all year
+  shows "52 weeks of 52".
 - The share is the full-year figure divided by 52, times the weeks.
 - The total is rounded **once**, to the nearest half hour (a quarter of an hour rounds up), and
-  never exceeds the full-year figure. That second rule is why a person who is here for
-  the whole of a 53-week year still gets exactly their allowance.
+  never exceeds the full-year figure.
 - **For a GP the one rounding is to the nearest whole session** (4 h 10 min; half a session
   rounds up), not the half hour, whether the full-year figure was worked out or typed. A
   salaried GP on 200 h a year who starts on 1 July gets 27/52 of it, 103 h 51 min, which is
@@ -92,10 +93,11 @@ a new contract there starts a new allowance from its date by itself.
 | **Reason** | Required. It is recorded with the change. |
 
 - The year's first allowance must already be entered; the dialog says so if not.
-- **The week of the change counts on both sides.** The practice chose this: the week in
-  which the change falls is counted at the old figure and again at the new one, and the
-  total is then capped at the larger of the two full-year figures, so it can never be more
-  than a full year of the better terms.
+- **The two sides add up to the person's weeks in the year**, 52 for someone here all
+  year. The week in which the change falls is counted once, at the old figure; the new
+  figure has the weeks that are left. A change on 1 July 2026 is 26 weeks at the old
+  figure and 26 at the new. (Until December 2026 that week was counted on both sides,
+  which showed 53 weeks in a year.)
 - A change dated today or earlier copies the new weekly hours and days onto the profile
   at once, unless a later change is already in force: a back-dated change is recorded and
   works out its own days, but it does not undo the later one. A change dated in the future
@@ -139,10 +141,17 @@ complete year on 1 Jan 2027) × 37.5 h ÷ 5 = 172 h 30 min":
 | **Bank holidays** | bank holidays in the leave year × weekly hours ÷ 5 | bank holidays in the year × 2 sessions × sessions a week ÷ the full-time week (8) |
 | **Rounding** | each to the nearest half hour, a quarter hour rounding up | each to the nearest whole session, half a session rounding up; a session is 4 h 10 min |
 
-- **Service** is complete years from the person's start date to the first day of the leave
-  year. It is fixed for the whole year, so a step up always starts with a leave year: someone
-  who started on 1 June 2025 has one complete year on 1 January 2027 and is on the 1-year
-  figure for all of 2027.
+- **Service** is complete years from the person's start date, and **a step up starts on
+  the anniversary**, part-way through the leave year, not at the next 1 January. Someone
+  who started on 1 June 2026 on "22 days, 23 after 1 year" completes a year on 1 June
+  2027: Shift Central adds an allowance from that day at the 23-day figure, exactly as it
+  does for a change of hours, and the year is shared between the two by weeks. Full time
+  that is 22 weeks at 165 h and 30 weeks at 172 h 30 min: 169 h 30 min for 2027, and the
+  full 172 h 30 min from 2028. The working beside the new figure says "23 days (1 complete
+  year on 1 Jun 2027)". (Until December 2026 a step waited for the next leave year.)
+- **An allowance added for a step follows the checking setting** like the year's first
+  figure: the contract is the same, so the days per week carry on and there is nothing
+  extra for a manager to look at. One added for a change of contract always waits.
 - **The bank holidays counted are the ones on the [Bank holidays](#bank-holidays) list** for
   that leave year, so an extra bank holiday added there is included at the next read. A year
   with none on the list gives a bank holiday allowance of nothing; the Health card says so
@@ -155,6 +164,7 @@ complete year on 1 Jan 2027) × 37.5 h ÷ 5 = 172 h 30 min":
 
 | What happens in Practice HR | What Shift Central does |
 |---|---|
+| Nothing: the person completes a year of service that reaches a step | Adds a new allowance from the anniversary at the step's figure, with the same weekly hours and days per week. |
 | A new contract, or a change of weekly hours or sessions | Adds a new allowance from the contract's start date, with the new weekly hours. This is what **Add hours change…** does by hand. The days per week are copied from the ones in force; if the new contract changes them, correct them in the box beside **Confirm**, or at any time afterwards with **Change…**. An allowance from a date part-way through the year always waits for a manager, even with *Count as checked straight away*: the contract does not say how many days a week the person works, so someone must look. |
 | The leave terms change | Every figure in the two leave years is worked out again. A figure that comes out different goes back to "not yet checked"; one that comes out the same keeps its check. |
 | A contract's date is corrected | The allowance moves to the corrected date. |

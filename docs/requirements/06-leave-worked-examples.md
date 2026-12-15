@@ -148,19 +148,19 @@ Answers are given in decimal hours and in hours and minutes (the display format,
 | Field | Value |
 |---|---|
 | Events | 30 h (annual 138 h) → 37.5 h (172.5 h) from Wed 1 Jul 2026 |
-| Working | Before: 1 Jan–30 Jun = 181 days = 25 weeks 6 days → 26. After: 1 Jul–31 Dec = 184 days = 26 weeks 2 days → 27. 138 ÷ 52 × 26 = 69.00; 172.5 ÷ 52 × 27 = 89.57; total 158.57 → round once |
-| **Expected** | **158.5 h** |
+| Working | Before: 1 Jan–30 Jun = 181 days = 25 weeks 6 days → 26. After: the rest of the year's 52 weeks = 26. 138 ÷ 52 × 26 = 69.00; 172.5 ÷ 52 × 26 = 86.25; total 155.25 → round once |
+| **Expected** | **155.5 h** |
 | Rules | LEAVE-12 |
-| Confidence | Agreed (53 weeks counted — deliberate) |
+| Confidence | Amended December 2026 at the practice manager's request (was 158.5 h, with 53 weeks counted) |
 
 ### LV-08b — Hours decrease mid-year, with leave booked after
 | Field | Value |
 |---|---|
 | Events | 37.5 h (172.5 h) → 30 h (138 h) from Wed 1 Jul 2026. A week in August already booked, rota'd 6 h a day at the new hours |
-| Working | 172.5 ÷ 52 × 26 = 86.25; 138 ÷ 52 × 27 = 71.65; total 157.90 → round once |
-| **Expected** | **158.0 h**. The August week costs **30 h** (5 × 6) |
+| Working | 172.5 ÷ 52 × 26 = 86.25; 138 ÷ 52 × 26 = 69.00; total 155.25 → round once |
+| **Expected** | **155.5 h**. The August week costs **30 h** (5 × 6) |
 | Rules | LEAVE-05, 12 |
-| Confidence | Agreed |
+| Confidence | Amended December 2026 (was 158.0 h, with 53 weeks counted) |
 
 ### LV-11a — Starter's bank holiday allowance
 | Field | Value |

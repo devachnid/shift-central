@@ -14,7 +14,12 @@ class Contract(models.Model):
     contract and weeks a year for a sessions one; `leave_base` is null when
     the contract has no terms and its allowances are typed. `leave_steps`
     is a list of [after_years, total] pairs, oldest step first, the total a
-    string ("23.00") so the decimal is exact."""
+    string ("23.00") so the decimal is exact.
+
+    `sick_pay` is the contract's occupational sick pay scheme as Practice
+    HR holds it: a list of [after_years, months on full pay, months on half
+    pay], the earliest step first, the months as strings. Empty when none
+    is entered, and then sick pay is not tracked (leave.services.sick_pay)."""
 
     class Unit(models.TextChoices):
         HOURS = "hours"
@@ -30,6 +35,7 @@ class Contract(models.Model):
     full_time_weekly = models.DecimalField(max_digits=5, decimal_places=2)
     leave_base = models.DecimalField(max_digits=5, decimal_places=2, null=True, blank=True)
     leave_steps = models.JSONField(default=list, blank=True)
+    sick_pay = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["from_day", "hr_id"]

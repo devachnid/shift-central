@@ -77,7 +77,8 @@ def test_the_excel_has_three_sheets_text_cells_and_the_type_columns(boss, staff)
     header = [c.value for c in ws[1]]
     assert header[:12] == ["Name", "Team", "Worked", "Paid leave", "Total to pay", "Paid overtime", "Unpaid leave", "Sickness", "Sickness instances",
                            "TOIL taken", "Leave days", "KIT day (days)"]
-    assert header[12] == "KIT day (hours)" and header[-3:] == ["Started", "Leaves", "Leaver's leave remaining"]
+    assert header[12] == "KIT day (hours)" and header[-6:-3] == ["Started", "Leaves", "Leaver's leave remaining"]
+    assert header[-3:] == ["Sickness on full pay", "Sickness on half pay", "Sickness, statutory sick pay only"]
     ann = next(row for row in ws.iter_rows(min_row=2) if row[0].value.startswith("Ann"))
     assert ann[0].data_type == "s" and ann[0].value == "Ann =HYPERLINK(1)"
     assert ann[2].value == 156.0 and ann[12].value == 6.0 and ann[11].value == 1       # 157.5 − 7.5 + 6 worked; 6 h KIT

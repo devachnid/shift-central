@@ -10,6 +10,7 @@
   <label>From <input type="date" name="from" value="{{ start|date:'Y-m-d' }}"></label>
   <label>To <input type="date" name="to" value="{{ end|date:'Y-m-d' }}"></label>
   {% include "ui/_team_filter.html" %}
+  {% include "ui/_person_filter.html" %}
   <button class="btn btn-quiet" type="submit">Refresh</button>
 </form>
 <p class="field-help">Instances and days off sick inside the range; each person's instances and trigger are the rolling six months as at {{ end|date:"j M Y" }}. Dates-only entries from the past schedule count their days and have no hours.</p>
@@ -20,7 +21,12 @@
 <table class="table"><thead><tr><th>Team</th><th>People</th><th>Instances</th><th>Days off sick</th><th>Hours off sick</th><th>Trigger 1</th><th>Trigger 2</th><th>Trigger 3+</th></tr></thead>
 <tbody>{% for t in teams %}<tr><td>{{ t.name }}</td><td>{{ t.people }}</td><td>{{ t.instances }}</td><td>{{ t.days }}</td><td>{{ t.seconds|hm }}</td><td>{{ t.trigger_1 }}</td><td>{{ t.trigger_2 }}</td><td>{{ t.trigger_3 }}</td></tr>{% endfor %}</tbody></table></section>
 <section class="report-block"><h2>People</h2>
-<table class="table"><thead><tr><th>Name</th><th>Team</th><th>Instances (rolling six months)</th><th>Days off sick</th><th>Hours off sick</th><th>Longest instance</th><th>Trigger</th></tr></thead>
-<tbody>{% for r in people %}<tr><td>{{ r.person.name }}</td><td>{{ r.team }}</td><td>{{ r.instances }}</td><td>{{ r.days }}</td><td>{{ r.seconds|hm }}</td><td>{% if r.longest %}{{ r.longest }} day{{ r.longest|pluralize }}{% if r.long %} (long){% endif %}{% endif %}</td><td>{{ r.trigger }}</td></tr>
-{% empty %}<tr><td colspan="7">Nobody to report on.</td></tr>{% endfor %}</tbody></table></section>
+<table class="table"><thead><tr><th>Name</th><th>Team</th><th>Instances (rolling six months)</th><th>Days off sick</th><th>Hours off sick</th><th>Longest instance</th><th>Trigger</th><th>Full pay left (days)</th><th>Half pay left (days)</th></tr></thead>
+<tbody>{% for r in people %}<tr><td>{{ r.person.name }}</td><td>{{ r.team }}</td><td>{{ r.instances }}</td><td>{{ r.days }}</td><td>{{ r.seconds|hm }}</td><td>{% if r.longest %}{{ r.longest }} day{{ r.longest|pluralize }}{% if r.long %} (long){% endif %}{% endif %}</td><td>{{ r.trigger }}</td><td>{{ r.full_left }}</td><td>{{ r.half_left }}</td></tr>
+{% empty %}<tr><td colspan="9">Nobody to report on.</td></tr>{% endfor %}</tbody></table></section>
+<section class="report-block"><h2>Entries</h2>
+<p class="field-help">{% if person %}Every sickness entry of {{ person.name }}'s in the range or in the rolling six months.{% else %}The sickness entries of everyone at a trigger: the ones in the rolling six months, which make the trigger, and any others in the range. Choose a person above to see theirs whatever their trigger.{% endif %}</p>
+<table class="table"><thead><tr><th>Name</th><th>First day</th><th>Last day</th><th>Days</th><th>Hours</th><th>Type</th><th>In the rolling six months</th><th>In the range</th><th>Sick pay</th></tr></thead>
+<tbody>{% for e in episodes %}<tr><td>{{ e.person.name }}</td><td>{{ e.booking.first_day|date:"D j M Y" }}</td><td>{{ e.booking.last_day|date:"D j M Y" }}</td><td>{{ e.days }}{% if e.long %} (long){% endif %}</td><td>{% if e.seconds is not None %}{{ e.seconds|hm }}{% endif %}</td><td>{{ e.booking.type.name }}</td><td>{% if e.counted %}Yes{% endif %}</td><td>{% if e.in_range %}Yes{% endif %}</td><td>{{ e.pay_text }}</td></tr>
+{% empty %}<tr><td colspan="9">{% if person %}No sickness entries.{% else %}Nobody is at a trigger.{% endif %}</td></tr>{% endfor %}</tbody></table></section>
 {% endblock %}

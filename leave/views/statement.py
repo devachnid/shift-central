@@ -9,7 +9,7 @@ from django.shortcuts import get_object_or_404, render
 from django.utils import timezone
 
 from leave.forms import AdjustForm, HoursChangeForm
-from leave.services import adjustments, balances, entitlement, leavers, notify, sickness, years
+from leave.services import adjustments, balances, entitlement, leavers, notify, sick_pay, sickness, years
 from people.models import Person
 from people.services import access, profiles
 
@@ -52,6 +52,7 @@ def statement_context(person, year_text, manages=False, in_dialog=False):
             "leaver_text": leavers.figure_text(leavers.figure(person)[1]) if person.end_date else "",
             "leaver_past": person.end_date is not None and person.end_date < timezone.localdate(),
             "sickness_count": n, "sickness_label": sickness.level_label(sickness.level(n)),
+            "sick_pay": sick_pay.position(person),
             "year_options": [(y.isoformat(), years.label(y)) for y in years.correctable(person)]}
 
 

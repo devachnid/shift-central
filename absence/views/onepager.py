@@ -34,14 +34,20 @@ def sickness_summary(request):
     start, end = _range(request)
     choices = list(access.managed_teams(request.user).filter(active=True))
     team = filters.chosen(request, choices, "team")
-    data = onepager.summary(request.user, start, end, team)
-    stem = f"sickness-{start.isoformat()}-{end.isoformat()}" + (f"-{slugify(team.name)}" if team else "")
+    people = access.managed_people(request.user).filter(start_date__lte=end).exclude(end_date__lt=start)
+    person_choices = list((people.filter(team=team) if team else people).order_by("name"))      # a team chosen: its people only
+    person = filters.chosen(request, person_choices, "person")
+    data = onepager.summary(request.user, start, end, team, person)
+    stem = (f"sickness-{start.isoformat()}-{end.isoformat()}" + (f"-{slugify(team.name)}" if team else "")
+            + (f"-{slugify(person.name)}" if person else ""))
+    only = " · ".join(f"{row.name} only" for row in (team, person) if row)
     fmt = request.GET.get("format")
     me = getattr(request.user, "person", None)
     footer = f"Generated {timezone.localdate():%-d %b %Y} by {me.name if me else request.user.email} · AMG Shift Central"
     if fmt == "pdf":
-        return pdf.response(pdf.document("Sickness summary", f"{start:%-d %b %Y} to {end:%-d %b %Y}" + (f" · {team.name} only" if team else ""), onepager.sections(data), footer), f"{stem}.pdf")
+        return pdf.response(pdf.document("Sickness summary", f"{start:%-d %b %Y} to {end:%-d %b %Y}" + (f" · {only}" if only else ""), onepager.sections(data), footer), f"{stem}.pdf")
     if fmt == "xlsx":
         return xlsx.response(xlsx.workbook([(name, head, rows) for name, head, rows in onepager.sections(data)]), f"{stem}.xlsx")
     return render(request, "absence/sickness_summary.html", {"page_title": "Sickness summary", "start": start, "end": end, **data,
-                                                                "team_choices": choices, "team": team, "filter_query": filters.query(team=team)})
+                                                                "team_choices": choices, "team": team, "person_choices": person_choices, "person": person,
+                                                                "filter_query": filters.query(team=team, person=person)})

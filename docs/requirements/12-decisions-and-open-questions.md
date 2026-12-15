@@ -40,12 +40,16 @@ All decisions were made by the practice manager during the interview on **29 Oct
 | D-33 | System named **AMG Shift Central**; the **dark logo** chosen as the main logo (described in `00`) | Practice manager's choice | `00` |
 | D-32 | All documents and worked examples (incl. LV-22 to LV-25) approved by the practice manager | Review complete | All |
 | D-34 | Annual leave terms are held **per contract**, in Practice HR: **days** a year (weeks for a GP), with steps for complete years of service counted **from the start date**; continuous service is not recognised | Terms differ by contract; one place to type | LEAVE-01, PAT-07 |
-| D-35 | A step up in entitlement applies **from the next leave year** | Practice manager's answer | LEAVE-01 |
+| D-35 | ~~A step up in entitlement applies **from the next leave year**~~ *(replaced by D-41, December 2026)* | Practice manager's answer | LEAVE-01 |
 | D-36 | Bank holidays: **one day each**, any additional bank holiday included; for a GP **2 sessions each**, pro rata on a full-time week of **8 sessions** | Practice manager's answer | LEAVE-01, 11 |
 | D-37 | A worked-out allowance **counts at once** and is listed until a manager has checked it; checking can be made automatic later by a setting | Staff can book straight away; a manager sees every figure in the first year | LEAVE-01 |
 | D-38 | **Next year's allowance exists from the first day of this year** | Leave can be booked ahead at any time | LEAVE-01 |
 | D-39 | A GP's allowances are **whole sessions**, part-year figures included | Half-hour rounding would leave a GP minutes short of a session | LEAVE-10–12 |
 | D-40 | **Working patterns are read from Practice HR** as the default cost of a day of leave: always for a GP, and while the week has no rota for someone on hours | Leave is booked before the rota exists; Shift Central is where GP leave is costed and the GP rota only shows it (practice manager, December 2026) | PAT-09, LEAVE-05, 06 |
+| D-41 | A step up in entitlement applies **from the anniversary that reaches it**, part-way through the leave year, with the year shared between the two figures by weeks. **Replaces D-35** | Practice manager's feedback after go-live, December 2026 | LEAVE-01, 12 |
+| D-42 | A leave year is **52 weeks, never 53**: the periods of a whole year add up to 52 and the week a change falls in is counted once. Replaces the "53 weeks counted" choice in LEAVE-12 and LV-08 | Practice manager's feedback after go-live, December 2026 | LEAVE-10, 12, 13 |
+| D-43 | An **all-teams manager enters their own shifts**; a team manager does not, and nobody approves their own leave | Practice manager's feedback after go-live: nobody is above them to do it | SHIFT rules, ACCESS |
+| D-44 | **Occupational sick pay is tracked**: the scheme is per person, entered on the contract in Practice HR as months on full pay then half pay by service; a month is a twelfth of a year of the working week; sickness is counted over a **rolling 12 months**; the person sees **days** left; service counts from the **continuous service date**; the figures are on the payroll report and the sickness summary. No amount of pay and no SSP figure: only the day from which SSP alone applies | Practice manager's feedback after go-live, December 2026, and their answers on the scheme | LEAVE-40 to 44, REP |
 
 ## Open questions
 

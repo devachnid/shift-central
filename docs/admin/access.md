@@ -55,6 +55,7 @@ requirements' table.
 | Own profile: General, Display, Pay & time off | Reads | Reads | Reads |
 | Another person's profile | No | Their team's people | Everyone |
 | Edit Display, Pay & time off, hours, allowances | No | Their team's people | Everyone but themselves |
+| Rota: enter and change shifts | No | Their team's people, not themselves | Everyone, themselves included |
 | Notes | No, not even their own | Their team's people | Everyone but themselves |
 | Permissions link | No | No | Yes |
 | History link | No | Their team's people | Everyone but themselves |

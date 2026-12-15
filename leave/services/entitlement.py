@@ -14,7 +14,7 @@ review() builds the lists a manager works through. Nothing extra is stored."""
 import logging
 import math
 from dataclasses import dataclass
-from datetime import timedelta
+from datetime import date, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 from fractions import Fraction
 
@@ -56,6 +56,7 @@ class Period:
     bank_holiday: Decimal
     weekly_hours: object        # the hours contracts added up; None for a GP
     working: tuple              # (the annual leave line, the bank holiday line)
+    step: bool = False          # it starts on an anniversary alone: more service, the same contracts
 
 
 @dataclass(frozen=True)
@@ -76,13 +77,29 @@ class Worked:
 
 # --- the arithmetic -----------------------------------------------------------
 
-def service_years(start_date, year):
-    """Complete years from the start date to the leave year's first day: 0
-    for a year the person starts in. Fixed for the whole leave year, so a
-    step up always starts with a leave year."""
-    if start_date >= year:
+def service_years(start_date, day):
+    """Complete years from the start date to `day`: 0 until the first
+    anniversary. Someone who started on 29 February completes a year on
+    1 March of a year that has no 29th."""
+    if start_date >= day:
         return 0
-    return year.year - start_date.year - ((year.month, year.day) < (start_date.month, start_date.day))
+    return day.year - start_date.year - ((day.month, day.day) < (start_date.month, start_date.day))
+
+
+def anniversaries(start_date, first, last):
+    """The days after `first`, up to `last`, on which the person completes
+    another year of service. A step in the leave terms is reached on one of
+    these, part-way through a leave year (amended December 2026: service
+    used to be fixed on the leave year's first day)."""
+    out = []
+    for calendar_year in range(first.year, last.year + 1):
+        try:
+            day = start_date.replace(year=calendar_year)
+        except ValueError:                      # 29 February in a year without one
+            day = date(calendar_year, 3, 1)
+        if first < day <= last and day > start_date:
+            out.append(day)
+    return out
 
 
 def _steps(contract):
@@ -149,11 +166,12 @@ def _sessions_figure(raw):
     return as_hours, f"{said} = {_time(rounded * SESSION_HOURS)}"
 
 
-def _figure(contract, service, year, bank_holidays):
+def _figure(contract, service, on, bank_holidays):
     """One contract's two full-year figures, each with its working:
-    ((annual hours, text), (bank holiday hours, text))."""
+    ((annual hours, text), (bank holiday hours, text)). `on` is the day the
+    service is counted to."""
     total, weekly = Fraction(entitled(contract, service)), Fraction(contract.weekly_amount)
-    stepped = f" ({'no' if service == 0 else service} complete year{'' if service == 1 else 's'} on {year:%-d %b %Y})" if contract.leave_steps else ""
+    stepped = f" ({'no' if service == 0 else service} complete year{'' if service == 1 else 's'} on {on:%-d %b %Y})" if contract.leave_steps else ""
     holidays = _count(bank_holidays, "bank holiday")
     if contract.unit == Contract.Unit.SESSIONS:
         annual, said = _sessions_figure(total * weekly)
@@ -179,7 +197,10 @@ def periods(contracts, start_date, end_date, year, bank_holidays):
     """The leave year `year` (its first day) as a Worked: one Period from
     the year's first day, worked out from the contracts in force on it (on
     the start date, for someone who starts in the year), then one from each
-    later day on which the contracts in force change, up to the end date.
+    later day on which the contracts in force change, or on which the person
+    completes a year of service and so reaches a step, up to the end date.
+    Service is counted to the period's own first day, so a step counts from
+    the anniversary and prorata.py shares the year between the two figures.
     A period equal to the one before is dropped. A day from which no
     contract is in force starts no period: the earlier figures carry on,
     and the day is a gap. A contract's dates are read within the person's
@@ -198,8 +219,9 @@ def periods(contracts, start_date, end_date, year, bank_holidays):
     in_year = [c for c in contracts if c.from_day <= last and (c.to_day is None or c.to_day >= first)]
     days = {first} | {c.from_day for c in in_year if c.from_day > first}
     days |= {c.to_day + timedelta(days=1) for c in in_year if c.to_day is not None and c.to_day < last}
-    live = {day: held.in_force(in_year, day) for day in sorted(days)}
-    gaps = tuple(day for day, on in live.items() if not on)
+    served = set(anniversaries(start_date, first, last)) - days      # a year completed on a day the contracts do not change
+    live = {day: held.in_force(in_year, day) for day in sorted(days | served)}
+    gaps = tuple(day for day, on in live.items() if not on and day not in served)      # a gap starts where a contract ends
     changes, amount = [], None
     for day, on in live.items():
         if on:
@@ -218,17 +240,17 @@ def periods(contracts, start_date, end_date, year, bank_holidays):
         return Worked(reason=NO_TERMS, **found)
     if any(c.weekly_amount <= 0 for c in in_year):
         return Worked(reason=NO_HOURS, **found)
-    service = service_years(start_date, year)
     out = []
     for day, on in live.items():
         if not on:
             continue
-        figures = [_figure(c, service, year, bank_holidays) for c in on]
+        counted_to = year if day == first else day      # the first period's service is the leave year's first day's, as it always was
+        figures = [_figure(c, service_years(start_date, counted_to), counted_to, bank_holidays) for c in on]
         (annual, annual_text), (bank, bank_text) = _together([f[0] for f in figures]), _together([f[1] for f in figures])
         weekly = held.weekly_hours_on(on, day)
         if out and (out[-1].annual, out[-1].bank_holiday, out[-1].weekly_hours) == (annual, bank, weekly):
             continue
-        out.append(Period(year if day == first else day, annual, bank, weekly, (annual_text, bank_text)))
+        out.append(Period(year if day == first else day, annual, bank, weekly, (annual_text, bank_text), step=day in served))
     return Worked(periods=tuple(out), **found)
 
 
@@ -351,14 +373,16 @@ def _reconcile(person, year, result, rows, need_check):
     """The table in spec 7.2. `rows` is the year's rows, oldest first, kept
     in step with what is written. A dated row that is created or rewritten
     always waits for a manager, whatever the setting (spec 7.6): the
-    contract cannot give its days per week."""
+    contract cannot give its days per week. A row for a step in service is
+    the exception: the contracts are the same, so the days per week in
+    force carry on and the setting decides, as for the year's first row."""
     now = timezone.now()
     by_day = {r.from_day: r for r in rows}
     written = 0
     for period in result.periods:
         row = by_day.get(period.from_day)
         dated = period.from_day != year
-        checked_at = None if need_check or dated else now
+        checked_at = None if need_check or (dated and not period.step) else now
         if row is None:
             extra = {"weekly_hours": period.weekly_hours, "days_per_week": _days_in_force(person, rows, period.from_day),
                      "hours_applied": True} if dated else {}

@@ -1,0 +1,4 @@
+{% load leave_extras %}
+<p class="sick-pay-split"><strong>Sick pay:</strong>
+  {% if split.full.seconds %}full pay {{ split.full|sick_days }}{% endif %}{% if split.half.seconds %}{% if split.full.seconds %} · {% endif %}half pay {{ split.half|sick_days }} from {{ split.half.from|date:"D j M Y" }}{% endif %}{% if split.none.seconds %}{% if split.full.seconds or split.half.seconds %} · {% endif %}statutory sick pay only {{ split.none|sick_days }} from {{ split.none.from|date:"D j M Y" }}{% endif %}{% if not split.total %}no working time{% endif %}
+</p>

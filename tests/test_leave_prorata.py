@@ -54,20 +54,21 @@ def test_lv_20_findmyshift_got_it_wrong():
     assert _hours(prorata.allowance(sam, Y26, "annual")) == Decimal("109.5")
 
 
-def test_lv_08a_hours_increase_counts_the_week_of_the_change_twice():
+def test_lv_08a_hours_increase_counts_the_week_of_the_change_once():
     sam = make_person(start_date=date(2020, 1, 6))
     make_allowance(sam, Y26, 138, 48)
     make_allowance(sam, Y26, Decimal("172.5"), 60, from_day=date(2026, 7, 1), weekly_hours=Decimal("37.5"), days_per_week=5)
     pr = prorata.allowance(sam, Y26, "annual")
-    assert [(l.weeks, l.share_hours.quantize(Decimal("0.01"))) for l in pr.lines] == [(26, Decimal("69.00")), (27, Decimal("89.57"))]
-    assert _hours(pr) == Decimal("158.5")
+    assert [(l.weeks, l.share_hours.quantize(Decimal("0.01"))) for l in pr.lines] == [(26, Decimal("69.00")), (26, Decimal("86.25"))]
+    assert sum(l.weeks for l in pr.lines) == 52            # a year is 52 weeks, however it is split
+    assert _hours(pr) == Decimal("155.5")                  # 155.25, a quarter hour rounding up
 
 
 def test_lv_08b_hours_decrease():
     sam = make_person(start_date=date(2020, 1, 6))
     make_allowance(sam, Y26, Decimal("172.5"), 60)
     make_allowance(sam, Y26, 138, 48, from_day=date(2026, 7, 1), weekly_hours=Decimal("30"), days_per_week=5)
-    assert _hours(prorata.allowance(sam, Y26, "annual")) == Decimal("158.0")
+    assert _hours(prorata.allowance(sam, Y26, "annual")) == Decimal("155.5")
 
 
 def test_lv_11a_starters_bank_holiday_allowance():
@@ -80,14 +81,40 @@ def test_lv_13_a_whole_year_is_exactly_the_full_allowance():
     sam = make_person(start_date=date(2020, 1, 6))
     make_allowance(sam, Y26, Decimal("172.5"), 60)
     pr = prorata.allowance(sam, Y26, "annual")
-    assert _hours(pr) == Decimal("172.5") and pr.capped        # 53 weeks counted, then capped
+    assert _hours(pr) == Decimal("172.5") and not pr.capped
+    assert [l.weeks for l in pr.lines] == [52]             # 365 days, and still 52 weeks: never 53
 
 
-def test_a_small_change_is_capped_at_the_larger_figure():
+def test_a_leap_year_is_52_weeks_too():
+    sam = make_person(start_date=date(2020, 1, 6))
+    make_allowance(sam, date(2028, 1, 1), Decimal("172.5"), 60)
+    pr = prorata.allowance(sam, date(2028, 1, 1), "annual")
+    assert [(l.days, l.weeks) for l in pr.lines] == [(366, 52)] and _hours(pr) == Decimal("172.5")
+
+
+def test_three_periods_of_a_whole_year_add_up_to_52_weeks():
+    sam = make_person(start_date=date(2020, 1, 6))
+    make_allowance(sam, Y26, 138, 48)
+    make_allowance(sam, Y26, 150, 48, from_day=date(2026, 3, 4))
+    make_allowance(sam, Y26, Decimal("172.5"), 60, from_day=date(2026, 10, 15))
+    pr = prorata.allowance(sam, Y26, "annual")
+    assert [l.weeks for l in pr.lines] == [9, 32, 11] and sum(l.weeks for l in pr.lines) == 52
+
+
+def test_a_starter_with_a_change_counts_from_their_first_day():
+    sam = make_person(start_date=date(2026, 7, 6))
+    make_allowance(sam, Y26, 138, 48)
+    make_allowance(sam, Y26, Decimal("172.5"), 60, from_day=date(2026, 10, 1))
+    pr = prorata.allowance(sam, Y26, "annual")
+    # 6 Jul to 30 Sep is 87 days, 13 weeks; to 31 Dec is 179 days, 26 weeks, so 13 more
+    assert [l.weeks for l in pr.lines] == [13, 13]
+
+
+def test_a_small_change_falls_between_the_two_figures():
     sam = make_person(start_date=date(2020, 1, 6))
     make_allowance(sam, Y26, Decimal("172.5"), 60)
     make_allowance(sam, Y26, Decimal("170.2"), 60, from_day=date(2026, 7, 1))
-    assert _hours(prorata.allowance(sam, Y26, "annual")) == Decimal("172.5")
+    assert _hours(prorata.allowance(sam, Y26, "annual")) == Decimal("171.5")      # 86.25 + 85.10 = 171.35
 
 
 def test_no_row_means_no_allowance_and_a_missing_flag():

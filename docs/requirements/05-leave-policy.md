@@ -36,17 +36,17 @@ These rules apply to **everyone**: all staff groups and all GPs (partners, salar
 
 ## Starters, leavers and hours changes
 
-**LEAVE-10** — For starters and leavers, each allowance = **full-year allowance ÷ 52 × weeks on contract in the leave year**. **A part week counts as a whole week.** The result is **rounded once, to the nearest 0.5 h**. For a GP the single rounding is to the nearest whole session (4 h 10 min), not the nearest half hour *(amended November 2026)*.
+**LEAVE-10** — For starters and leavers, each allowance = **full-year allowance ÷ 52 × weeks on contract in the leave year**. **A part week counts as a whole week**, and **a year is never more than 52 weeks** *(amended December 2026: a whole year was shown as 53)*. The result is **rounded once, to the nearest 0.5 h**. For a GP the single rounding is to the nearest whole session (4 h 10 min), not the nearest half hour *(amended November 2026)*.
 *Why:* the practice's chosen rule; FindMyShift's day-based figure is what is wrong. A monthly rule was considered and rejected.
 *Tests:* LV-06a, LV-06b, LV-07a, LV-20. *HR design:* **differs** — the HR design accrues day by day.
 
 **LEAVE-11** — The **bank holiday allowance is pro-rated the same way** (LEAVE-10), a GP's to the nearest whole session. Bank holidays falling in the person's period are then deducted as usual, and the deficit or credit moves into annual leave.
 *Tests:* LV-11a, LV-07b.
 
-**LEAVE-12** — When contracted hours change mid-year, each side of the change is pro-rated by LEAVE-10 using the old and new full-year allowances, **counting part weeks as whole on both sides** (so the week of the change is counted twice — a deliberate choice), and the **total is rounded once** to the nearest 0.5 h, or for a GP to the nearest whole session (4 h 10 min). Leave already booked after the change costs whatever the rota shows on the day.
+**LEAVE-12** — When contracted hours change mid-year, each side of the change is pro-rated by LEAVE-10 using the old and new full-year allowances, **with the two sides adding up to the weeks of the whole period** (52 for someone here all year): the weeks are counted from the person's first day in the year, a part week whole, and the week the change falls in is counted **once**, for the earlier side *(amended December 2026 at the practice manager's request: it was counted on both sides, which showed 53 weeks in a year)*. The **total is rounded once** to the nearest 0.5 h, or for a GP to the nearest whole session (4 h 10 min). Leave already booked after the change costs whatever the rota shows on the day.
 *Tests:* LV-08a, LV-08b.
 
-**LEAVE-13** — Someone employed for the whole leave year gets **exactly** the full allowance, never more.
+**LEAVE-13** — Someone employed for the whole leave year gets **exactly** the full allowance, never more, and their year is shown as **52 weeks**.
 
 **LEAVE-14** — For a leaver, the **hours over or remaining** are shown on their record and on the payroll changes report. Managers are **flagged as soon as the leaving date is entered and again 1 week before** the last day, so untaken leave can be booked. The system does not calculate pay.
 *Tests:* LV-07b. *HR design:* **matches** (no pay calculation).
