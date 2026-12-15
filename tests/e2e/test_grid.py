@@ -2,6 +2,8 @@
 mark overtime, undo. Signs in with a password: HR is not configured under
 pytest, so the password form is open."""
 
+import os
+
 import pytest
 from playwright.sync_api import expect
 
@@ -73,3 +75,29 @@ def test_type_drag_copy_overtime_undo(page, live_server, manager):
     expect(page.locator(".tile.is-overtime")).to_have_count(0)
     page.keyboard.press("Control+Z")
     expect(omar_wed.locator(".tile-shift")).to_have_count(0)
+
+
+def test_hours_against_contract_under_the_name_follow_the_typing(page, live_server, manager):
+    from people.models import Person
+    Person.objects.filter(first_name="Nina").update(weekly_hours="15")
+    _sign_in(page, live_server, manager)
+    name = page.locator("th.rota-name:has-text('Nina')")
+    hours = name.locator(".rota-hours")
+    expect(hours).to_contain_text("0h / 15h")
+    expect(hours.locator(".rota-hours-warn")).to_have_attribute("aria-label", "under contracted hours")
+    cells = page.locator("tr:has(th.rota-name:has-text('Nina')) td")
+    for i in (0, 1):
+        cells.nth(i).click()
+        page.keyboard.type("08:00-16:00 30 min break")
+        page.keyboard.press("Enter")
+        cells.nth(i).locator(".tile-shift").wait_for()
+    expect(hours).to_have_text("15h / 15h")                      # 2 × 7h 30m: the warning has gone
+    assert "matches" in hours.get_attribute("title")
+    cells.nth(2).click()
+    page.keyboard.type("09:00-11:00")
+    page.keyboard.press("Enter")
+    expect(hours).to_contain_text("17h / 15h")
+    expect(hours.locator(".rota-hours-warn")).to_have_attribute("aria-label", "over contracted hours")
+    assert page.locator("th.rota-name:has-text('Lead') .rota-hours").count() == 0     # not a row this manager schedules
+    if os.environ.get("E2E_SHOT"):
+        page.screenshot(path=os.environ["E2E_SHOT"])

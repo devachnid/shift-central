@@ -15,7 +15,7 @@ from people.services import access
 from shifts.models import DayChange, Entry, GridOptions
 from shifts.services import options, window
 from tests import clock
-from tests.factories import (make_department, make_entry, make_gp_session, make_person, make_team,
+from tests.factories import (make_contract, make_department, make_entry, make_gp_session, make_person, make_team,
                              make_team_manager, make_user_for)
 
 pytestmark = pytest.mark.django_db
@@ -364,3 +364,38 @@ def test_a_break_or_department_that_is_not_a_number_is_refused_in_the_apps_own_w
     assert _post(c, f"/rota/api/entries/{e.pk}/", {"break_minutes": "15"}).status_code == 200
     e.refresh_from_db()
     assert e.break_minutes == 15
+
+
+# --- contracted hours under the name -----------------------------------------
+
+def _contracted(world, viewer="c_lead", weeks=1, start=MON):
+    body = world[viewer].get(f"/rota/api/window/?from={start.isoformat()}&weeks={weeks}").json()
+    return {r["name"]: r["contracted"] for r in body["rows"]}
+
+
+def test_a_manager_gets_contracted_minutes_for_the_rows_they_schedule(world):
+    Person.objects.filter(pk=world["nina"].pk).update(weekly_hours="37.50")
+    got = _contracted(world, weeks=2)
+    assert got["Nina Patel"] == {"2027-03-01": 2250, "2027-03-08": 2250}
+    assert got["Nurse Patel"] is None and got["Lead Patel"] is None      # not theirs to schedule
+    c_nina = _client(world["nina"])
+    body = c_nina.get(f"/rota/api/window/?from={MON.isoformat()}").json()
+    assert all(r["contracted"] is None for r in body["rows"])          # staff get no figures
+
+
+def test_the_contract_in_force_that_week_is_the_figure_and_a_gap_gives_none(world):
+    Person.objects.filter(pk=world["nina"].pk).update(weekly_hours="37.50")
+    make_contract(world["nina"], weekly=20, from_day=date(2027, 1, 4), to_day=date(2027, 3, 7))
+    make_contract(world["nina"], weekly=30, from_day=date(2027, 3, 15))
+    got = _contracted(world, weeks=3)["Nina Patel"]
+    assert got == {"2027-03-01": 1200, "2027-03-08": None, "2027-03-15": 1800}
+
+
+def test_no_figure_for_a_gp_bank_staff_or_a_part_week(world):
+    nina = world["nina"]
+    Person.objects.filter(pk=nina.pk).update(weekly_hours="37.50", start_date=date(2027, 3, 3), end_date=date(2027, 3, 19))
+    got = _contracted(world, weeks=3)["Nina Patel"]
+    assert got == {"2027-03-01": None, "2027-03-08": 2250, "2027-03-15": None}    # starts midweek; leaves midweek
+    Person.objects.filter(pk=nina.pk).update(weekly_hours="0", start_date=date(2024, 1, 8), end_date=None)
+    assert _contracted(world)["Nina Patel"] == {"2027-03-01": None}               # bank staff on 0 hours
+    assert window.contracted_minutes(world["gp"], [], MON) is None

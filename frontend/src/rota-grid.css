@@ -13,6 +13,9 @@
 .rota-grid:not(.is-float) thead th, .rota-grid:not(.is-float) .rota-name, .rota-grid:not(.is-float) .rota-name-head { position: static; }
 .rota-plain-name { color: var(--ink); text-decoration: none; font-weight: 700; }
 .rota-job { color: var(--muted); font-size: var(--fs-xs); }
+.rota-hours { color: var(--muted); font-size: var(--fs-xs); font-weight: 400; white-space: nowrap; }
+.rota-hours.is-out { color: var(--ink); }
+.rota-hours-warn { color: var(--warning); font-weight: 700; }
 .rota-grid td { position: relative; height: 44px; cursor: default; user-select: none; }
 .rota-grid.is-tight td { height: 32px; } .rota-grid.is-loose td { height: 60px; }
 .rota-grid.can-edit tbody tr:not(.is-readonly) td { cursor: cell; }
