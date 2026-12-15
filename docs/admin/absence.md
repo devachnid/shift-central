@@ -146,8 +146,9 @@ ordinary cancel, the record is kept, and the entry stops counting. Past schedule
 ## Triggers and the sickness summary
 
 **Where:** Reports › **Sickness summary** (`/reports/sickness/`), managers, for their people. The **Team** box
-shows one of your teams only: its people, with its totals in place of the practice's. The downloads keep the
-choice and carry the team's name.
+shows one of your teams only: its people, with its totals in place of the practice's. The **Person** box shows
+one person only, with their figures as the totals and every sickness entry of theirs listed. The downloads keep
+the choices and carry the team's and the person's name.
 
 | Level | Instances in the rolling six months | Shown as |
 |---|---|---|
@@ -163,7 +164,7 @@ ended on 1 January does not. On 1 August the window is 2 February to 1 August: t
 it and the person falls to three instances, Trigger 1, with no email.
 
 **The summary** opens on the rolling six months to today; change **From** and **To** and press
-**Refresh**. It is three tables:
+**Refresh**. It is four tables:
 
 - **Practice**: people, instances, days off sick, hours off sick, and how many people are at Trigger 1,
   2 and 3+.
@@ -171,6 +172,11 @@ it and the person falls to three instances, Trigger 1, with no email.
 - **People**: each person's instances (the rolling six months as at the range's end, or as at today
   when the range runs into the future), days and hours off sick inside the range, the longest instance
   (marked *long* at 29 days or more) and the trigger.
+
+- **Entries**: the sickness entries themselves, one row each: first and last day, days (marked *long*
+  at 29 or more), hours, the leave type, and whether the entry is in the rolling six months (so counts
+  towards the trigger) and in the range. With nobody chosen it lists everyone at a trigger; with a
+  **Person** chosen it lists that person's entries whatever their trigger.
 
 The practice and team **Instances** are the sickness entries that overlap the range; the person's column is
 the rolling six months. The two can differ, which is why the page says so. Past schedule entries count their days and have no

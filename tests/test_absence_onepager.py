@@ -63,7 +63,8 @@ def test_the_page_pdf_and_excel(world):
     assert r["Content-Type"] == "application/pdf" and r.content.startswith(b"%PDF") and 'filename="sickness-2026-07-01-2026-12-31.pdf"' in r["Content-Disposition"]
     r = c.get("/reports/sickness/?from=2026-07-01&to=2026-12-31&format=xlsx")
     wb = load_workbook(io.BytesIO(r.content))
-    assert wb.sheetnames == ["Practice", "Teams", "People"] and wb["People"]["A1"].value == "Name"
+    assert wb.sheetnames == ["Practice", "Teams", "People", "Entries"] and wb["People"]["A1"].value == "Name"
+    assert wb["Entries"].max_row == 5                                          # a heading and Ann's four
     assert _client(world["ann"]).get("/reports/sickness/").status_code == 403
     assert 'href="/reports/sickness/"' in c.get("/reports/hours/").content.decode()
 
@@ -71,3 +72,41 @@ def test_the_page_pdf_and_excel(world):
 def test_the_default_range_is_the_rolling_six_months(world):
     body = _client(world["boss"]).get("/reports/sickness/").content.decode()
     assert 'value="2026-07-01"' in body and 'value="2026-12-31"' in body
+
+
+def test_the_entries_behind_a_trigger_are_listed(world):
+    """A count alone did not say when the absences were."""
+    s = onepager.summary(world["boss"].user, START, END)
+    assert {e.person.first_name for e in s["episodes"]} == {"Ann"}           # the only one at a trigger
+    assert [e.booking.first_day for e in s["episodes"]] == [date(2026, 7, 6), date(2026, 8, 3), date(2026, 9, 7), date(2026, 10, 5)]
+    assert all(e.counted and e.in_range and e.days == 1 for e in s["episodes"])
+    body = _client(world["boss"]).get("/reports/sickness/?from=2026-07-01&to=2026-12-31").content.decode()
+    assert "<h2>Entries</h2>" in body and "Mon 6 Jul 2026" in body and "Mon 5 Oct 2026" in body
+    assert "Mon 2 Nov 2026" not in body                                       # Nick is at no trigger
+
+
+def test_one_person_shows_only_them_and_every_entry_of_theirs(world):
+    nick = world["nick"]
+    s = onepager.summary(world["boss"].user, START, END, person=nick)
+    assert [r.person for r in s["people"]] == [nick] and s["practice"].name == nick.name and s["practice"].people == 1
+    (entry,) = s["episodes"]                                                  # at no trigger, listed all the same
+    assert (entry.booking.first_day, entry.days, entry.seconds, entry.counted, entry.in_range) == (date(2026, 11, 2), 2, None, True, True)
+    c = _client(world["boss"])
+    body = c.get(f"/reports/sickness/?from=2026-07-01&to=2026-12-31&person={nick.pk}").content.decode()
+    assert f'<option value="{nick.pk}" selected>' in body and "Mon 2 Nov 2026" in body and "Mon 6 Jul 2026" not in body
+    assert f"format=pdf&amp;person={nick.pk}" in body                         # the downloads keep the choice
+    r = c.get(f"/reports/sickness/?from=2026-07-01&to=2026-12-31&format=xlsx&person={nick.pk}")
+    assert "nick" in r["Content-Disposition"]
+    book = load_workbook(io.BytesIO(r.content))
+    assert "Entries" in book.sheetnames and book["Entries"].max_row == 2
+
+
+def test_a_long_entry_from_before_the_range_is_listed_for_its_person(world):
+    s = onepager.summary(world["boss"].user, START, END, person=world["bea"])
+    (entry,) = s["episodes"]
+    assert (entry.days, entry.long, entry.in_range) == (40, True, True)
+
+
+def test_a_team_manager_cannot_narrow_to_someone_elses_person(world):
+    body = _client(world["lead"]).get(f"/reports/sickness/?from=2026-07-01&to=2026-12-31&person={world['nick'].pk}").content.decode()
+    assert "Nick" not in body and "Ann" in body                               # no filter at all, and still only their team
