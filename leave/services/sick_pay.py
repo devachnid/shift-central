@@ -154,7 +154,7 @@ def shares(person, extra=(), exclude=None):
     for day, booking_id, seconds in sorted(_sick_days(person, exclude) + [(day, None, seconds) for day, seconds in extra],
                                            key=lambda r: (r[0], r[1] or 0)):
         start = window_start(day)
-        before = [s for s in out if start <= s.day < day]
+        before = [s for s in out if start <= s.day]         # everything earlier, a morning entry of the same day included
         full_most, half_most = allowance(person, day, held)
         full = min(seconds, max(0, full_most - sum(s.full for s in before)))
         half = min(seconds - full, max(0, half_most - sum(s.half for s in before)))

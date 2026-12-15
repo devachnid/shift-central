@@ -221,7 +221,7 @@ def periods(contracts, start_date, end_date, year, bank_holidays):
     days |= {c.to_day + timedelta(days=1) for c in in_year if c.to_day is not None and c.to_day < last}
     served = set(anniversaries(start_date, first, last)) - days      # a year completed on a day the contracts do not change
     live = {day: held.in_force(in_year, day) for day in sorted(days | served)}
-    gaps = tuple(day for day, on in live.items() if not on)
+    gaps = tuple(day for day, on in live.items() if not on and day not in served)      # a gap starts where a contract ends
     changes, amount = [], None
     for day, on in live.items():
         if on:

@@ -336,3 +336,13 @@ def test_the_years_covered_leave_out_one_that_ended_before_launch():
     sam = make_person()
     assert entitlement.covered(sam) == [Y27]
     assert entitlement.covered(sam, date(2027, 1, 1)) == [Y27, date(2028, 1, 1)]
+
+
+def test_an_anniversary_inside_a_gap_is_not_a_second_gap():
+    from leave.services.entitlement import periods
+    from types import SimpleNamespace as C
+    from decimal import Decimal
+    one = C(from_day=date(2025, 6, 1), to_day=date(2026, 3, 31), unit="hours", weekly_amount=Decimal("37.5"),
+            full_time_weekly=Decimal("37.5"), leave_base=Decimal("22"), leave_steps=[[1, "23.00"]])
+    got = periods([one], date(2025, 6, 1), None, date(2026, 1, 1), 8)
+    assert got.gaps == (date(2026, 4, 1),)                   # 1 June 2026, a year of service, falls inside it

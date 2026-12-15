@@ -214,3 +214,14 @@ def test_the_time_off_dialog_shows_the_pay_before_the_entry_is_saved_and_the_sam
     assert (saved["full"]["days"], saved["half"]["days"], saved["half"]["from"]) == ("1.7", "3.3", date(2026, 6, 23))
     edit = c.post(f"/time-off/{Booking.objects.get(first_day=date(2026, 6, 22)).pk}/edit/", {**data, "preview": "1"}).content.decode()
     assert "full pay 1.7 days" in edit                      # the entry being edited is not counted twice
+
+
+def test_two_entries_on_one_day_share_what_is_left():
+    p = _person()
+    _sick(p, date(2026, 1, 5), 21)                           # leaves 5 h of full pay
+    day = date(2026, 3, 2)
+    for _ in range(2):
+        b = make_sick(p, day)
+        BookingDay.objects.create(booking=b, day=day, cost_seconds=4 * 3600, source="half")
+    last = [s for s in sick_pay.shares(p) if s.day == day]
+    assert [(s.full, s.half) for s in last] == [(4 * 3600, 0), (3600, 3 * 3600)]
