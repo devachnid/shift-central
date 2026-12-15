@@ -11,19 +11,23 @@
 # 1. git pull --ff-only: a branch that has diverged stops it here, with
 #    nothing else touched.
 # 2. pip install -r requirements.txt
-# 3. deploy/manage migrate
-# 4. deploy/manage collectstatic --noinput: with DEBUG=0 a stale manifest
+# 3. A copy of the database, as the nightly backup takes it (deploy/backup.sh,
+#    as the shift-central user), named db-before-update-<date>-<time>.sqlite3
+#    in /var/lib/shift-central/backups and kept 30 days. If the copy cannot be
+#    made the update stops here, before the database is touched.
+# 4. deploy/manage migrate
+# 5. deploy/manage collectstatic --noinput: with DEBUG=0 a stale manifest
 #    makes every page a 500.
-# 5. deploy/manage check --deploy: a stale manifest or a bad setting stops it
+# 6. deploy/manage check --deploy: a stale manifest or a bad setting stops it
 #    here, before the running app is touched.
-# 6. The units: each deploy/*.service and *.timer that is installed in
+# 7. The units: each deploy/*.service and *.timer that is installed in
 #    /etc/systemd/system and differs from the copy there is copied over (and the
 #    PBS drop-in, if installed), then systemd reloads and a changed timer
 #    restarts. A unit that is not installed is never installed here: enabling
 #    one is a decision (README, Deploy); one this pull added is named.
-# 7. systemctl restart shift-central
+# 8. systemctl restart shift-central
 #
-# Safe to run again: a run with nothing to pull does steps 2 to 7 anyway, which
+# Safe to run again: a run with nothing to pull does steps 2 to 8 anyway, which
 # is what to do after fixing whatever stopped the last one.
 #
 # The whole script is one function, read in full before it runs, so a pull
@@ -54,6 +58,12 @@ main() {
 
     step "Installing requirements"
     "$code/.venv/bin/pip" install --quiet --disable-pip-version-check -r requirements.txt
+    step "Backing up the database"
+    # As deploy/manage runs a command: the app's user, in its state directory,
+    # so the copy is the app's and closed to everyone else.
+    systemd-run --quiet --collect --wait --pipe --uid=shift-central --gid=shift-central \
+        -p StateDirectory=shift-central -p StateDirectoryMode=0700 -p UMask=0077 \
+        "$code/deploy/backup.sh" before-update
     step "Migrating the database"
     "$code/deploy/manage" migrate --noinput
     step "Collecting static files"

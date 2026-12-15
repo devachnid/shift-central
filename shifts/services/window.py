@@ -7,8 +7,8 @@ from django.db.models import Q
 from django.utils import timezone
 
 from leave.services import serialize as leave_serialize
-from people.models import Department, Person
-from people.services import access
+from people.models import Contract, Department, Person
+from people.services import access, contracts
 from shifts.models import DayChange, Entry, GpSession
 from shifts.services import common, options, serialize
 
@@ -94,6 +94,19 @@ def payload_unnotified(user, manager=None):
     return DayChange.objects.filter(person__in=access.managed_people(user)).values("person").distinct().count()
 
 
+def contracted_minutes(person, held, week):
+    """The person's contracted minutes for the week starting `week`, for the
+    grid's scheduled-against-contracted line: the hours contracts Practice HR
+    sent that are in force that Monday, else the weekly hours typed here.
+    None, which draws no comparison, for a GP (their rota is in sessions),
+    for bank staff on 0 hours or anyone with no figure, and for a week the
+    person is not here the whole of (a starter's first, a leaver's last)."""
+    if person.is_gp or person.start_date > week or (person.end_date and person.end_date < week + timedelta(days=6)):
+        return None
+    hours = contracts.weekly_hours_on(held, week) if held else person.weekly_hours
+    return int(hours * 60) if hours else None
+
+
 def payload(user, start, weeks, filters):
     first = monday(start)
     last = first + timedelta(days=7 * weeks - 1)
@@ -125,12 +138,23 @@ def payload(user, start, weeks, filters):
     if opts["hide_no_shifts"]:
         people = [p for p in people if p.pk in by_cell or p.pk in sessions or p.pk in leave]
 
+    held = {}
+    if manager:
+        for c in Contract.objects.filter(person__in=people):
+            held.setdefault(c.person_id, []).append(c)
+    mondays = [first + timedelta(days=7 * i) for i in range(weeks)]
+
     rows = []
     for p in people:
+        editable = manager and (all_teams or ((me is None or p.pk != me.pk) and p.team_id in managed_team_ids))
         rows.append({
             "person": p.pk, "name": p.name, "colour": p.name_colour, "job_title": p.job_title,
             "team": p.team.name if p.team else "", "is_gp": p.is_gp,
-            "editable": manager and (all_teams or ((me is None or p.pk != me.pk) and p.team_id in managed_team_ids)),
+            "editable": editable,
+            # Minutes a week, per Monday shown, for the people this manager schedules:
+            # the island sets the week's shifts and leave against it under the name.
+            "contracted": ({m.isoformat(): contracted_minutes(p, held.get(p.pk, []), m) for m in mondays}
+                           if editable else None),
             "cells": {day: [serialize.entry(e) for e in sorted(es, key=lambda e: e.position)]
                       for day, es in by_cell.get(p.pk, {}).items()},
             "sessions": sessions.get(p.pk, {}),

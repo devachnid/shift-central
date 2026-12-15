@@ -442,10 +442,19 @@ manifest or a bad setting never reaches the running app:
     git status --short --untracked-files=no   # must print nothing
     git pull --ff-only
     .venv/bin/pip install -r requirements.txt
+    # a copy of the database, as the shift-central user (see below)
     deploy/manage migrate
     deploy/manage collectstatic --noinput
     deploy/manage check --deploy   # fails loudly if the manifest is stale
     systemctl restart shift-central
+
+Before it migrates it takes a copy of the database, the way the nightly backup
+does: `/var/lib/shift-central/backups/db-before-update-<date>-<time>.sqlite3`,
+kept 30 days with the rest. It has its own name, so it does not replace last
+night's copy and a second update the same day does not replace it. If the copy
+cannot be made the update stops there, with the database untouched. It is the
+database only (an update does not change the uploads), and it goes off-site
+with the next nightly push. To go back to it, see [Restore](#restore).
 
 Between the check and the restart it puts the systemd units right: every
 `deploy/*.service` and `*.timer` that is installed and differs from the copy in

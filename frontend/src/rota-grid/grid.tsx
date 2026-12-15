@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { selectionActions } from "./actions";
 import { ApiError, getWindow, post } from "./api";
-import { LeaveTile, overlaps, SessionTile, Tile } from "./cell";
+import { LeaveTile, overlaps, RowHoursLine, SessionTile, Tile } from "./cell";
 import { CellEditor } from "./editor";
 import { handleKey } from "./keys";
 import { selectableWithLeave } from "./leave";
@@ -351,6 +351,7 @@ export function RotaGrid(props: GridProps) {
                   {sort.on ? <span class="rota-handle" title="Drag to reorder" {...sort.handleProps(r.person)}>≡</span> : null}
                   <a href={`/staff/${r.person}/profile/`} data-dialog tabIndex={-1} class={o.staff_colours ? "chip" : "rota-plain-name"} style={o.staff_colours ? { background: r.colour } : {}}>{r.name}</a>
                   {o.job_titles && r.job_title ? <div class="rota-job">{r.job_title}</div> : null}
+                  <RowHoursLine row={r} />
                 </th>
                 {shownDays.map((d) => {
                   const k = key(r.person, d.date);

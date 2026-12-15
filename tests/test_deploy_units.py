@@ -197,6 +197,35 @@ def test_the_backup_script_runs_and_keeps_its_copies_private(tmp_path):
     assert (tmp_path / "backups").stat().st_mode & 0o077 == 0
 
 
+def test_a_named_copy_sits_beside_the_nightly_one_and_leaves_the_uploads(tmp_path):
+    """deploy/update's copy: its own name and time, so neither replaces the other."""
+    import shutil
+    import sqlite3
+    if not shutil.which("sqlite3"):
+        pytest.skip("sqlite3 CLI not installed")
+    with sqlite3.connect(tmp_path / "db.sqlite3") as conn:
+        conn.execute("create table t (x)")
+    (tmp_path / "media").mkdir()
+    env = {**os.environ, "STATE_DIRECTORY": str(tmp_path)}
+    subprocess.run(["sh", str(DEPLOY / "backup.sh")], env=env, check=True, capture_output=True)
+    r = subprocess.run(["sh", str(DEPLOY / "backup.sh"), "before-update"], env=env, check=True, capture_output=True, text=True)
+    names = sorted(p.name for p in (tmp_path / "backups").glob("db-*.sqlite3"))
+    assert len(names) == 2 and re.fullmatch(r"db-before-update-\d{4}-\d\d-\d\d-\d{6}\.sqlite3", names[1]), names
+    assert names[1] in r.stdout
+    copy = tmp_path / "backups" / names[1]
+    assert copy.stat().st_mode & 0o077 == 0
+    with sqlite3.connect(copy) as conn:
+        assert conn.execute("select name from sqlite_master").fetchall() == [("t",)]
+    assert len(list((tmp_path / "backups").glob("media-*"))) == 1            # the nightly run's only
+
+
+def test_a_named_copy_of_no_database_makes_none(tmp_path):
+    r = subprocess.run(["sh", str(DEPLOY / "backup.sh"), "before-update"], env={**os.environ, "STATE_DIRECTORY": str(tmp_path)},
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and "nothing to copy" in r.stdout
+    assert not (tmp_path / "db.sqlite3").exists() and not list((tmp_path / "backups").iterdir())
+
+
 def test_the_backup_script_archives_the_media_privately(tmp_path):
     """With uploaded documents present, a private media archive is written."""
     import sqlite3
@@ -413,6 +442,7 @@ def box(tmp_path):
     _stub(box / ".venv" / "bin" / "pip", f'echo "pip $*" >> {log}\n')
     _stub(bin_ / "id", 'echo 0\n')
     _stub(bin_ / "systemctl", f'echo "systemctl $*" >> {log}\n')
+    _stub(bin_ / "systemd-run", f'echo "systemd-run $*" >> {log}\n[ ! -e {tmp_path}/fail-backup ]\n')
     (units / "shift-central-backup.service.d").mkdir(parents=True)
     for src, name in (("gunicorn.service", "shift-central.service"), ("shift-central-hr-sync.timer", "shift-central-hr-sync.timer")):
         (units / name).write_text((origin / "deploy" / src).read_text())
@@ -434,8 +464,11 @@ def test_update_pulls_then_runs_the_redeploy_steps_in_order(box):
     r, log = box["run"]()
     assert r.returncode == 0, r.stderr
     assert (box["box"] / "requirements.txt").read_text() == "django\nopenpyxl\n"
+    backup = log.pop(1)
     assert log == ["pip install --quiet --disable-pip-version-check -r requirements.txt", "manage migrate --noinput",
                    "manage collectstatic --noinput", "manage check --deploy", "systemctl restart shift-central"]
+    assert backup.startswith("systemd-run ") and backup.endswith(f"{box['box']}/deploy/backup.sh before-update")
+    assert "--uid=shift-central" in backup and "StateDirectory=shift-central" in backup and "UMask=0077" in backup
     assert "Shift Central updated:" in r.stdout
 
 
@@ -474,6 +507,13 @@ def test_a_failed_check_stops_before_the_restart_and_a_rerun_finishes(box):
     assert (box["units"] / "shift-central.service").read_text().endswith("new\n")
     assert log[-2:] == ["systemctl daemon-reload", "systemctl restart shift-central"]
     assert "nothing new to pull" in r.stdout
+
+
+def test_a_failed_backup_stops_before_the_database_is_migrated(box):
+    (box["tmp"] / "fail-backup").touch()
+    r, log = box["run"]()
+    assert r.returncode != 0 and log[-1].startswith("systemd-run ")
+    assert not any(line.startswith(("manage", "systemctl")) for line in log)
 
 
 def test_local_edits_stop_the_pull_and_everything_after_it(box):

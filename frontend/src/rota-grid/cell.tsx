@@ -1,5 +1,6 @@
+import { hm, rowHours } from "./hours";
 import { inkOn, leaveLabel } from "./leave";
-import type { Appearance, EntryJson, LeaveJson, Options, SessionJson } from "./types";
+import type { Appearance, EntryJson, LeaveJson, Options, Row, SessionJson } from "./types";
 
 const dash = (s: string) => s.replace("-", "–");
 
@@ -54,4 +55,22 @@ export function overlaps(entries: EntryJson[]): boolean {
     if (shifts[i].start! < shifts[j].finish! && shifts[j].start! < shifts[i].finish!) return true;
   }
   return false;
+}
+
+const HOURS_WORD = { over: "over contracted hours", under: "under contracted hours", mixed: "over in one week, under in another" } as const;
+const HOURS_MARK = { over: "⚠ ↑", under: "⚠ ↓", mixed: "⚠ ↕" } as const;
+
+/** Under the name, for a row the viewer schedules: what the weeks shown hold
+ *  (shifts and approved time off) against the contracted hours, and a warning
+ *  when a week is over or under. The tooltip has each week. */
+export function RowHoursLine({ row }: { row: Row }) {
+  const h = rowHours(row);
+  if (!h || (h.contracted === null && !h.scheduled && !h.overtime)) return null;
+  return (
+    <div class={`rota-hours${h.state ? " is-out" : ""}`} title={h.title}>
+      {hm(h.scheduled)}{h.contracted !== null ? ` / ${hm(h.contracted)}` : ""}
+      {h.overtime ? <span class="rota-hours-ot"> +{hm(h.overtime)} OT</span> : null}
+      {h.state ? <span class="rota-hours-warn" role="img" aria-label={HOURS_WORD[h.state]}> {HOURS_MARK[h.state]}</span> : null}
+    </div>
+  );
 }

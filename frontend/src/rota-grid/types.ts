@@ -33,6 +33,9 @@ export interface Row {
   person: number; name: string; colour: string; job_title: string; team: string; is_gp: boolean;
   editable: boolean; cells: Record<string, EntryJson[]>; sessions: Record<string, SessionJson[]>;
   leave: Record<string, LeaveJson>;
+  /** Contracted minutes per week shown, keyed by its Monday; a week with no figure is null.
+   *  Sent only for the rows the viewer schedules. */
+  contracted?: Record<string, number | null> | null;
 }
 
 export interface Options {

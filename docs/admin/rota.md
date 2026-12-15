@@ -61,6 +61,31 @@ Ctrl-Z undoes your last change; it remembers up to fifty and forgets them when
 the page is reloaded. There is no redo. The Activity log is the record that
 survives.
 
+### Hours against the contract
+
+Under the name of each person you schedule is a line such as **30h / 37h 30m**:
+what the weeks on screen hold, then what the person is contracted for. It
+changes as you type. A **⚠** after it means a week is out: **↑** over the
+contracted hours, **↓** under, **↕** over in one week shown and under in
+another. Hover over the line for each week's figures and the gap.
+
+- **What counts as scheduled:** shifts (less their breaks) and approved time
+  off of any type, at the hours it cost. So a week of annual leave matches, and
+  so does a bank holiday once it is booked as time off; a bank holiday simply
+  left blank shows as under. A request still waiting is not counted; the shift
+  it would replace still is.
+- **Overtime is kept apart.** A shift marked overtime is not set against the
+  contract; it shows after the figures as **+2h OT**.
+- **Contracted hours** are the hours contracts Practice HR holds for that week,
+  or the weekly hours on the person's profile where Practice HR sends none.
+  With several weeks on screen the two figures are totals, and the warning
+  shows if any one week is out.
+- **No second figure and no warning** for bank staff on 0 hours, anyone with no
+  weekly hours, GPs (their rota is in sessions), and a week someone starts or
+  leaves part-way through. Their scheduled hours still show.
+
+Only managers see the line, and only on the rows they can edit.
+
 ## Typing a shift
 
 Select a cell and start typing, or double-click it, or press Enter. A box opens
