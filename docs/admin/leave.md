@@ -141,10 +141,17 @@ complete year on 1 Jan 2027) × 37.5 h ÷ 5 = 172 h 30 min":
 | **Bank holidays** | bank holidays in the leave year × weekly hours ÷ 5 | bank holidays in the year × 2 sessions × sessions a week ÷ the full-time week (8) |
 | **Rounding** | each to the nearest half hour, a quarter hour rounding up | each to the nearest whole session, half a session rounding up; a session is 4 h 10 min |
 
-- **Service** is complete years from the person's start date to the first day of the leave
-  year. It is fixed for the whole year, so a step up always starts with a leave year: someone
-  who started on 1 June 2025 has one complete year on 1 January 2027 and is on the 1-year
-  figure for all of 2027.
+- **Service** is complete years from the person's start date, and **a step up starts on
+  the anniversary**, part-way through the leave year, not at the next 1 January. Someone
+  who started on 1 June 2026 on "22 days, 23 after 1 year" completes a year on 1 June
+  2027: Shift Central adds an allowance from that day at the 23-day figure, exactly as it
+  does for a change of hours, and the year is shared between the two by weeks. Full time
+  that is 22 weeks at 165 h and 30 weeks at 172 h 30 min: 169 h 30 min for 2027, and the
+  full 172 h 30 min from 2028. The working beside the new figure says "23 days (1 complete
+  year on 1 Jun 2027)". (Until December 2026 a step waited for the next leave year.)
+- **An allowance added for a step follows the checking setting** like the year's first
+  figure: the contract is the same, so the days per week carry on and there is nothing
+  extra for a manager to look at. One added for a change of contract always waits.
 - **The bank holidays counted are the ones on the [Bank holidays](#bank-holidays) list** for
   that leave year, so an extra bank holiday added there is included at the next read. A year
   with none on the list gives a bank holiday allowance of nothing; the Health card says so
@@ -157,6 +164,7 @@ complete year on 1 Jan 2027) × 37.5 h ÷ 5 = 172 h 30 min":
 
 | What happens in Practice HR | What Shift Central does |
 |---|---|
+| Nothing: the person completes a year of service that reaches a step | Adds a new allowance from the anniversary at the step's figure, with the same weekly hours and days per week. |
 | A new contract, or a change of weekly hours or sessions | Adds a new allowance from the contract's start date, with the new weekly hours. This is what **Add hours change…** does by hand. The days per week are copied from the ones in force; if the new contract changes them, correct them in the box beside **Confirm**, or at any time afterwards with **Change…**. An allowance from a date part-way through the year always waits for a manager, even with *Count as checked straight away*: the contract does not say how many days a week the person works, so someone must look. |
 | The leave terms change | Every figure in the two leave years is worked out again. A figure that comes out different goes back to "not yet checked"; one that comes out the same keeps its check. |
 | A contract's date is corrected | The allowance moves to the corrected date. |

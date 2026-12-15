@@ -528,9 +528,10 @@ def test_a_leave_year_from_1_april_counts_the_bank_holidays_in_that_year(today):
     april = date(2026, 4, 1)
     in_year = BankHoliday.objects.filter(day__gte=april, day__lte=date(2027, 3, 31)).count()
     rows = _rows(sam, april)
-    assert [r.from_day for r in rows] == [april]                          # 2026/27 ends after launch, so it is worked out
+    assert [r.from_day for r in rows] == [april, date(2026, 6, 1)]        # 2026/27 ends after launch, so it is worked out
     assert rows[0].bank_holiday_hours == D(in_year) * D("7.5")
     assert rows[0].annual_hours == D("165")                               # no complete year on 1 April 2026: 22 days
+    assert rows[1].annual_hours == D("172.5")                             # a year completed on 1 June 2026: 23 from then
     (nxt,) = _rows(sam, date(2027, 4, 1))
     assert nxt.bank_holiday_hours == D(BankHoliday.objects.filter(day__gte=date(2027, 4, 1), day__lte=date(2028, 3, 31)).count()) * D("7.5")
 
@@ -541,3 +542,53 @@ def test_a_contract_that_changes_on_the_leave_years_first_day_gives_one_period()
     make_contract(sam, "30", steps=RECEPTION, from_day=Y27)
     entitlement.refresh()
     assert _figures(sam) == [(Y27, D("138"), D("48"), "worked_out", False)]
+
+
+# --- a step in service starts on the anniversary (amended December 2026) ----------------------------
+
+def _first_year_in_2027():
+    """Full time since 1 June 2026: 22 days until a year is completed on 1 June 2027, 23 after."""
+    sam = make_person(start_date=date(2026, 6, 1), weekly_hours=D("37.5"), days_per_week=5)
+    make_contract(sam, "37.5", steps=RECEPTION)
+    return sam
+
+
+def test_a_step_in_service_adds_a_row_from_the_anniversary(today):
+    sam = _first_year_in_2027()
+    entitlement.refresh()
+    first, step = _rows(sam)
+    assert (first.from_day, first.annual_hours) == (Y27, D("165"))
+    assert (step.from_day, step.annual_hours, step.bank_holiday_hours) == (JUNE, D("172.5"), first.bank_holiday_hours)
+    assert (step.weekly_hours, step.days_per_week, step.source) == (D("37.5"), 5, Allowance.Source.WORKED_OUT)
+    notes = " ".join(AuditEntry.objects.filter(model="people.allowance", object_id=step.pk).values_list("note", flat=True))
+    assert "23 days (1 complete year on 1 Jun 2027)" in notes             # the working says when the year was completed
+    written = entitlement.refresh().written
+    assert written == 0 and len(_rows(sam)) == 2                         # in step: a second read writes nothing
+
+
+def test_the_year_is_shared_between_the_two_figures_by_weeks(today):
+    from leave.services import prorata
+    sam = _first_year_in_2027()
+    entitlement.refresh()
+    pr = prorata.allowance(sam, Y27, "annual")
+    # 1 Jan to 31 May is 151 days, 22 weeks, at 165 h; the other 30 of the year's 52 at 172 h 30 min
+    assert [(line.weeks, line.full_hours) for line in pr.lines] == [(22, D("165")), (30, D("172.5"))]
+    assert pr.seconds == int(D("169.5") * 3600)                           # 69.81 + 99.52 = 169.33, to the half hour
+
+
+def test_a_step_row_follows_the_checking_setting_unlike_a_change_of_contract(today):
+    sam = _first_year_in_2027()
+    entitlement.refresh()
+    assert all(row.needs_checking for row in _rows(sam))                  # the setting is on: both wait
+    Allowance.objects.all().delete()
+    _setting_off()
+    entitlement.refresh()
+    first, step = _rows(sam)
+    assert not first.needs_checking and not step.needs_checking           # the same contract: nothing for a manager to look at
+
+
+def test_a_step_reached_in_a_leave_year_that_is_not_january(today):
+    sam = make_person(start_date=date(2026, 9, 14), weekly_hours=D("37.5"), days_per_week=5, leave_year_start="04-01")
+    make_contract(sam, "37.5", steps=RECEPTION)
+    entitlement.refresh()
+    assert [(r.from_day, r.annual_hours) for r in _rows(sam, date(2027, 4, 1))] == [(date(2027, 4, 1), D("165")), (date(2027, 9, 14), D("172.5"))]
