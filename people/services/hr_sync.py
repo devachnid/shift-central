@@ -51,7 +51,7 @@ def _first_team(positions):
 
 TWO_PLACES = Decimal("0.01")
 CONTRACT_FIELDS = ("hr_id", "type_name", "unit", "from_day", "to_day", "weekly_amount", "full_time_weekly",
-                   "leave_base", "leave_steps")
+                   "leave_base", "leave_steps", "sick_pay")
 
 
 def _amount(value):
@@ -82,10 +82,13 @@ def _contract(raw):
     steps = [] if leave is None else [[_id(step["after_years"]), str(_amount(step["total"]))] for step in leave["steps"]]
     if raw["unit"] not in Contract.Unit.values:
         raise ValueError
+    # Absent from an older Practice HR: no scheme, so sick pay is not tracked.
+    sick_pay = [[_id(step["after_years"]), str(_amount(step["full_months"])), str(_amount(step["half_months"]))]
+                for step in raw.get("sick_pay", [])]
     return {"hr_id": _id(raw["id"]), "type_name": _text(raw["contract_type"]), "unit": raw["unit"],
             "from_day": date.fromisoformat(raw["from"]), "to_day": _date(raw["to"]),
             "weekly_amount": _amount(raw["weekly_amount"]), "full_time_weekly": _amount(raw["full_time_weekly"]),
-            "leave_base": None if leave is None else _amount(leave["base"]), "leave_steps": steps}
+            "leave_base": None if leave is None else _amount(leave["base"]), "leave_steps": steps, "sick_pay": sick_pay}
 
 
 def _contracts(value):

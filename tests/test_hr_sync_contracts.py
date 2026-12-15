@@ -19,7 +19,7 @@ from tests.factories import make_allowance, make_contract, make_person
 
 pytestmark = pytest.mark.django_db
 SAMPLE = Path(__file__).parent / "data" / "people_feed.json"
-SAMPLE_SHA256 = "7627162d02f7dfd19b14ada49059b918bbcd2cff92ffd6d25d839e87cc635ec3"
+SAMPLE_SHA256 = "555b68deea3b2b02f9dda18e94a1eea8517caa6bcb898e0e8cda8831a9344dfe"
 
 
 class Feed:
@@ -252,3 +252,25 @@ def test_a_due_hours_change_copies_only_days_per_week_for_such_a_person():
     sam.refresh_from_db()
     assert (sam.weekly_hours, sam.days_per_week) == (D("30"), 5)
     assert profiles.apply_due_hours_changes() == 0
+
+
+def test_the_sync_copies_the_sick_pay_scheme():
+    hr_sync.sync(Feed(_sample()))
+    assert _person(103).contracts.get().sick_pay == [[0, "1.00", "1.00"], [5, "6.00", "6.00"]]
+    assert all(c.sick_pay == [] for c in _person(101).contracts.all())
+
+
+def test_a_feed_from_before_sick_pay_leaves_no_scheme():
+    people = _sample()
+    for record in people:
+        for c in record["contracts"]:
+            del c["sick_pay"]
+    run = hr_sync.sync(Feed(people))
+    assert run.ok and _person(103).contracts.get().sick_pay == []
+
+
+def test_a_sick_pay_step_that_cannot_be_read_stops_the_sync():
+    people = _sample()
+    people[2]["contracts"][0]["sick_pay"][0]["full_months"] = "lots"
+    run = hr_sync.sync(Feed(people))
+    assert not run.ok and "contracts" in run.message and not Person.objects.exists()

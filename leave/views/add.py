@@ -11,7 +11,7 @@ from django.shortcuts import get_object_or_404, render
 
 from leave.forms import BookingForm
 from leave.models import Booking
-from leave.services import balances, bookings, costing, sickness, years
+from leave.services import balances, bookings, costing, sick_pay, sickness, years
 from leave.services.common import LeaveError
 from people.models import Person
 from people.services import access
@@ -78,6 +78,8 @@ def _preview(form, booking=None, person=None):
             row.update(cost=stored[day].cost_seconds, source="override", placeholder=False, account=stored[day].account)
         days.append(row)
     out_sickness = _sickness_preview(person, kw["leave_type"], kw["first"], kw["last"], booking, dates_only=False)
+    if kw["leave_type"].sickness:
+        out_sickness["sick_pay"] = sick_pay.preview(person, [(d["day"], d["cost"]) for d in days], exclude=booking)
     account = kw["leave_type"].draws_from
     pool = POOLS.get(account)
     out = {"days": days, "total": sum(d["cost"] for d in days),

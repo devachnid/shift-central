@@ -97,5 +97,5 @@
 ## Not needed, on purpose
 
 - FindMyShift's name, logo or branding (the look and way of working are copied closely; see `03`).
-- Statutory pay calculations (SSP, SMP etc.).
+- Statutory pay calculations (SSP, SMP etc.). Occupational sick pay is counted in days on full and half pay (D-44), with no amount of pay and no SSP figure.
 - Staff training (the system must be simple enough to pick up without it).

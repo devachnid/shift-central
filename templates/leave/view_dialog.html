@@ -14,6 +14,7 @@
 </dl>
 {% if detail and b.dates_only %}<p class="field-help">Dates only: a past schedule entry, with no hours.</p>{% endif %}
 {% if detail and long_sickness %}<p class="flash flash-warning">Long sickness: 29 days or more.</p>{% endif %}
+{% if sick_pay %}{% include "leave/_sick_pay_split.html" with split=sick_pay %}{% endif %}
 {% if detail and after_leaving %}<p class="flash flash-warning">After the leaving date ({{ b.person.end_date|date:"j M Y" }}).</p>{% endif %}
 {% if detail and days %}
 <table class="table preview-table">

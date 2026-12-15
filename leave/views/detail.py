@@ -9,7 +9,7 @@ from django.utils import timezone
 
 from leave.forms import CancelForm
 from leave.models import Booking
-from leave.services import bookings, sickness
+from leave.services import bookings, sick_pay, sickness
 from leave.services.common import LeaveError
 from people.services import access
 from shifts.services.window import visible_people
@@ -43,6 +43,7 @@ def view(request, pk):
         "can_convert": manager and b.status == Booking.Status.APPROVED and not b.dates_only and b.part == Booking.Part.WHOLE
                        and b.type.draws_from in ("annual", "bank_holiday"),
         "long_sickness": b.type.sickness and sickness.is_long(b),
+        "sick_pay": sick_pay.for_booking(b) if detail else None,
         "after_leaving": b.person.end_date is not None and b.last_day > b.person.end_date})
 
 

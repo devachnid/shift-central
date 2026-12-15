@@ -186,6 +186,58 @@ hours.
 same tables; the files are named for the range, `sickness-2026-07-01-2026-12-31.pdf`. In the Excel, hours are
 written as "7 h 30 min" text.
 
+## Sick pay
+
+Where a person's contract in Practice HR carries a sick pay scheme, Shift Central counts their sickness against
+it and shows what is left. It works out **time, never money**: how many working days are on full pay, how many
+on half pay, and from which day neither is left, so that only statutory sick pay applies. Statutory sick pay
+itself is the payroll bureau's.
+
+**The scheme** is entered in Practice HR, on the contract, as the contract words it: months on full pay, then
+months on half pay, by complete years of service (see Practice HR's People guide). It arrives with the
+[sync](sync.md). Someone with no scheme on any contract is not tracked, and nothing about sick pay is shown for
+them.
+
+**How the months become days.** A month is a twelfth of a year of the person's working week (52 weeks ÷ 12):
+
+| Working week | 1 month is | 2 months is |
+|---|---|---|
+| 37 h 30 min over 5 days | 162 h 30 min, 21.7 days | 325 h, 43.3 days |
+| 24 h over 3 days | 104 h, 13 days | 208 h, 26 days |
+| A GP on 6 sessions (two to a day) | 108 h 20 min, 13 days | 216 h 40 min, 26 days |
+
+The working week is the [working pattern](people.md) in force; without one, weekly hours over days per week,
+and for a GP their contracted sessions. Counting is in hours, as leave is, so half a day off sick uses half a
+day; days are shown by dividing by the person's average working day.
+
+**How sickness is counted.** Over a **rolling 12 months**. Each working day off sick is taken in date order:
+
+1. It is on **full pay** while the full pay used in the 12 months before that day is less than the scheme gives
+   on that day.
+2. Otherwise on **half pay**, on the same test.
+3. Otherwise on neither: **statutory sick pay only**.
+
+A day can be split, when full pay runs out part-way through it. A day drops out of the count a year after it was
+taken, so full pay comes back gradually. A step up in the scheme applies from the anniversary that reaches it,
+and service is counted from the start date, as for leave. Past schedule entries (dates only) count what the
+working pattern has for each of their days, or a seventh of the working week a day without one. Cancelled
+entries and anything that is not a sickness type do not count.
+
+**Where it shows:**
+
+- **My leave**, to the person: *Full pay left* and *Half pay left* in days, out of what the scheme gives, with
+  the 12 months they are counted over.
+- The same on the person's profile (**Pay & time off**), to their manager.
+- On a sickness entry (**View**), to the person and their manager: *Sick pay: full pay 21.7 days · half pay
+  8.3 days from Tue 3 Feb 2026*, and *statutory sick pay only … from* the first day with neither.
+- In the **Time off** dialog, as a sickness entry is typed, before it is saved.
+
+Nothing is stored: every figure is worked out from the sickness entries and the scheme each time, so correcting
+an entry, or the scheme in Practice HR, corrects everything after it.
+
+**Not in this release:** these figures are not on the payroll report or the sickness summary, and nobody is
+emailed when full or half pay runs out.
+
 ## Leavers
 
 When Practice HR gives someone a finish date, the managers are told what to do about their leave
@@ -408,7 +460,7 @@ Switch the timer on once mail works; see [Setting up](setup.md).
 Left for later releases, so do not look for them:
 
 - Pay rates, salary and a budget report. The payroll report is hours; the bureau does the pay, and the
-  statutory sick pay is theirs.
+  statutory sick pay is theirs. [Sick pay](#sick-pay) counts days on full and half pay, never an amount.
 - A payroll period other than the calendar month.
 - A sickness reason or category, return-to-work interview records, fit notes and phased returns.
 - Cancelling or shortening bookings after a leaving date automatically; they are flagged and a manager

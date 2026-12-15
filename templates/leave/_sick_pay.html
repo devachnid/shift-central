@@ -1,0 +1,17 @@
+{% load leave_extras %}
+{% if sick_pay %}{% with f=sick_pay.full h=sick_pay.half %}
+<section class="sick-pay">
+  <h3>Sick pay</h3>
+  <dl class="defs">
+    <dt><strong>Full pay left</strong></dt>
+    <dd><strong>{% if sick_pay.known %}{{ f.left_days }} day{{ f.left_days|pluralize_text }}{% else %}{{ f.left|hm }}{% endif %}</strong>
+      of {% if sick_pay.known %}{{ f.most_days }}{% else %}{{ f.most|hm }}{% endif %} ({{ sick_pay.months.0|months_text }}){% if f.used %} · {% if sick_pay.known %}{{ f.used_days }}{% else %}{{ f.used|hm }}{% endif %} used{% endif %}</dd>
+    <dt><strong>Half pay left</strong></dt>
+    <dd><strong>{% if sick_pay.known %}{{ h.left_days }} day{{ h.left_days|pluralize_text }}{% else %}{{ h.left|hm }}{% endif %}</strong>
+      of {% if sick_pay.known %}{{ h.most_days }}{% else %}{{ h.most|hm }}{% endif %} ({{ sick_pay.months.1|months_text }}){% if h.used %} · {% if sick_pay.known %}{{ h.used_days }}{% else %}{{ h.used|hm }}{% endif %} used{% endif %}</dd>
+    {% if sick_pay.none_used %}<dt>After full and half pay</dt><dd>{% if sick_pay.known %}{{ sick_pay.none_used_days }} day{{ sick_pay.none_used_days|pluralize_text }}{% else %}{{ sick_pay.none_used|hm }}{% endif %} · statutory sick pay only</dd>{% endif %}
+  </dl>
+  <p class="field-help">Working days, counted over the 12 months from {{ sick_pay.from|date:"j M Y" }} to {{ sick_pay.to|date:"j M Y" }}; a day drops out a year after it was taken.
+    When full and half pay are both used, only statutory sick pay applies.{% if not sick_pay.known %} Shown in hours because the average working day is not known.{% endif %}</p>
+</section>
+{% endwith %}{% endif %}

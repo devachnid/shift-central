@@ -22,6 +22,7 @@
   <input type="hidden" name="preview" value="1">
   {% include "leave/_preview.html" with editable=can_type %}
   {% if preview.sickness %}{% include "absence/_sickness_preview.html" %}{% endif %}
+  {% if preview.sick_pay %}{% include "leave/_sick_pay_split.html" with split=preview.sick_pay %}{% endif %}
   {% if booking and not can_type and preview.days %}<p class="field-help">Costs can be set once the request is approved.</p>{% endif %}
   <details class="advanced"><summary>Advanced</summary>
     {% if form.paid %}<div class="field"><label for="id_paid">Paid or unpaid</label>{{ form.paid }}</div>{% endif %}
