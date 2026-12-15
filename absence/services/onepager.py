@@ -72,9 +72,11 @@ def _episodes(person, start, end, as_at):
     in_range = list(Booking.objects.filter(person=person, status__in=Booking.ACTIVE, type__sickness=True,
                                            first_day__lte=end, last_day__gte=start).select_related("type"))
     counted_ids, range_ids = {b.pk for b in counted}, {b.pk for b in in_range}
+    entries = sorted({b.pk: b for b in counted + in_range}.values(), key=lambda b: (b.first_day, b.pk))
+    cost = dict(BookingDay.objects.filter(booking__in=entries).values_list("booking").annotate(t=Sum("cost_seconds")))
     out = []
-    for b in sorted({b.pk: b for b in counted + in_range}.values(), key=lambda b: (b.first_day, b.pk)):
-        seconds = None if b.dates_only else (BookingDay.objects.filter(booking=b).aggregate(t=Sum("cost_seconds"))["t"] or 0)
+    for b in entries:
+        seconds = None if b.dates_only else (cost.get(b.pk) or 0)     # the whole entry, as its two dates are
         out.append(Episode(person, b, (b.last_day - b.first_day).days + 1, seconds, b.pk in counted_ids, b.pk in range_ids, sickness.is_long(b)))
     return out
 
