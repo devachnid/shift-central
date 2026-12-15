@@ -84,7 +84,7 @@ def _contract(raw):
         raise ValueError
     # Absent from an older Practice HR: no scheme, so sick pay is not tracked.
     sick_pay = [[_id(step["after_years"]), str(_amount(step["full_months"])), str(_amount(step["half_months"]))]
-                for step in raw.get("sick_pay", [])]
+                for step in raw.get("sick_pay") or []]
     return {"hr_id": _id(raw["id"]), "type_name": _text(raw["contract_type"]), "unit": raw["unit"],
             "from_day": date.fromisoformat(raw["from"]), "to_day": _date(raw["to"]),
             "weekly_amount": _amount(raw["weekly_amount"]), "full_time_weekly": _amount(raw["full_time_weekly"]),

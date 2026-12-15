@@ -267,6 +267,8 @@ def test_a_feed_from_before_sick_pay_leaves_no_scheme():
             del c["sick_pay"]
     run = hr_sync.sync(Feed(people))
     assert run.ok and _person(103).contracts.get().sick_pay == []
+    people[2]["contracts"][0]["sick_pay"] = None             # sent as nothing: the same
+    assert hr_sync.sync(Feed(people)).ok and _person(103).contracts.get().sick_pay == []
 
 
 def test_a_sick_pay_step_that_cannot_be_read_stops_the_sync():
