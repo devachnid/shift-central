@@ -14,7 +14,7 @@ from django.views.decorators.http import require_GET, require_POST
 from people.models import Person
 from people.services import access, profiles
 from shifts.models import Entry
-from shifts.services import entries, serialize, window
+from shifts.services import entries, serialize, staffing, window
 
 
 def api_login_required(view):
@@ -87,6 +87,11 @@ def _changed(request, result):
     body = serialize.changed(result)
     body["skipped_days"] = getattr(result, "skipped_days", 0)   # a paste's days off, counted in "skipped" too
     body["unnotified"] = window.payload_unnotified(request.user)
+    # The staffing alerts of the days just written, a day now in order as an
+    # empty list, so the island can replace what it holds for each.
+    days = sorted({day for by_day in result.cells.values() for day in by_day})
+    found = staffing.alerts(request.user, days)
+    body["alerts"] = {day.isoformat(): found.get(day.isoformat(), []) for day in days}
     return JsonResponse(body)
 
 

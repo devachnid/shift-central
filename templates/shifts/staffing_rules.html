@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Staffing rules · AMG Shift Central{% endblock %}
+{% block topbar_actions %}<a class="topbar-action is-primary" href="{% url 'staffing-rule-add' %}" data-dialog>Add rule +</a>{% endblock %}
+{% block content %}
+<p class="muted">The rota shows a warning on any day, from today on, that falls short of one of these. Bank holidays are not checked.</p>
+<table class="table">
+  <thead><tr><th>Team</th><th>Department</th><th>Rule</th><th>Days</th><th>Home working</th><th>Status</th><th>Note</th><th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}{% with r=row.rule %}
+  <tr>
+    <td>{{ r.team.name|default:"Any" }}</td><td>{{ r.department.name|default:"Any" }}</td>
+    <td>{{ r.requirement|capfirst }}</td><td>{{ r.weekday_names }}</td>
+    <td>{% if r.count_wfh %}Counted{% else %}Not counted{% endif %}</td>
+    <td>{% if r.active %}On{% else %}Off{% endif %}</td>
+    <td>{{ r.note }}</td>
+    <td>{% if row.can_edit %}<a href="{% url 'staffing-rule-edit' r.pk %}" data-dialog>Edit</a>
+        <form method="post" action="{% url 'staffing-rule-delete' r.pk %}" class="inline-form">{% csrf_token %}<button class="btn btn-quiet" aria-label="Delete the rule: {{ r }}">Delete</button></form>{% endif %}</td>
+  </tr>
+  {% endwith %}{% empty %}<tr><td colspan="8">There are no staffing rules yet.</td></tr>{% endfor %}
+  </tbody>
+</table>
+{% endblock %}

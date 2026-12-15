@@ -64,7 +64,8 @@ def _items(request, role, badges):
                       "children": children})
         items.append({"key": "settings", "label": "Settings", "icon": "settings", "url": "/settings/leave-types/",
                       "active": path.startswith("/settings/"),
-                      "children": [{"label": "Leave types", "url": "/settings/leave-types/"}, {"label": "Leave settings", "url": "/settings/leave/"}]})
+                      "children": [{"label": "Leave types", "url": "/settings/leave-types/"}, {"label": "Leave settings", "url": "/settings/leave/"},
+                                   {"label": "Staffing rules", "url": "/settings/staffing-rules/"}]})
     items.append({"key": "notifications", "label": "Notifications", "icon": "bell", "url": "/notifications/",
                   "active": path.startswith("/notifications/"), "children": []})
     for item in items:

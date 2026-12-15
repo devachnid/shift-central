@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { selectionActions } from "./actions";
 import { ApiError, getWindow, post } from "./api";
-import { LeaveTile, overlaps, RowHoursLine, SessionTile, Tile } from "./cell";
+import { DayAlerts, LeaveTile, overlaps, RowHoursLine, SessionTile, Tile } from "./cell";
 import { CellEditor } from "./editor";
 import { handleKey } from "./keys";
 import { selectableWithLeave } from "./leave";
@@ -120,7 +120,9 @@ export function useGridState(props: GridProps) {
         for (const [date, entries] of Object.entries(mine)) { if (entries.length) cells[date] = entries; else delete cells[date]; }
         return { ...r, cells };
       });
-      return { ...w, rows, unnotified: c.unnotified };
+      const alerts = { ...(w.alerts ?? {}) };
+      for (const [date, said] of Object.entries(c.alerts ?? {})) { if (said.length) alerts[date] = said; else delete alerts[date]; }
+      return { ...w, rows, alerts, unnotified: c.unnotified };
     });
     setUnnotified(c.unnotified);
   }, []);
@@ -215,6 +217,7 @@ export function RotaGrid(props: GridProps) {
   const editingRef = useRef(editing);
   editingRef.current = editing;
   const [menu, setMenu] = useState<{ x: number; y: number; key: CellKey } | null>(null);
+  const [alertDay, setAlertDay] = useState<string | null>(null);
   const sort = useSort(g, props.api, props.reorder === "1");
   // In sort mode the cells are inert: no selection, no menu, no editing.
   const canEdit = !!win?.can_edit && !sort.on;
@@ -337,9 +340,10 @@ export function RotaGrid(props: GridProps) {
           <thead><tr>
             <th class="rota-name-head"></th>
             {shownDays.map((d) => (
-              <th key={d.date} class={[d.today && "is-today", d.weekend && "is-weekend"].filter(Boolean).join(" ")}
+              <th key={d.date} class={[d.today && "is-today", d.weekend && "is-weekend", alertDay === d.date && "has-open-alert"].filter(Boolean).join(" ")}
                   onClick={sort.on ? undefined : () => pick(win.rows.map((r) => key(r.person, d.date)))}>
                 {d.label}
+                <DayAlerts said={win.alerts?.[d.date]} open={alertDay === d.date} onToggle={() => setAlertDay(alertDay === d.date ? null : d.date)} />
               </th>
             ))}
           </tr></thead>

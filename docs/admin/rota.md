@@ -86,6 +86,36 @@ another. Hover over the line for each week's figures and the gap.
 
 Only managers see the line, and only on the rows they can edit.
 
+### Staffing rules and their alerts
+
+A staffing rule says the least number of people a team, a department or both
+must have on a day. Where a day falls short, its column heading shows **⚠**
+and the number of rules not met. Hover over it, or click it, for the list:
+*Reception PMC: 1 of 2 starting by 08:00*. The mark goes as soon as the shifts
+you type put the day right; nothing needs reloading. Filters and Options do not
+change it: a rule is checked against everyone's shifts, not only the rows on
+screen.
+
+Rules are set in **Settings → Staffing rules**. Each has:
+
+| | |
+|---|---|
+| Team, Department | One or both. A team counts the people in it. A department counts the shifts tagged with it, which is how a site is told apart (Reception PMC, Reception AG). Both together count that team's shifts in that department. |
+| At least | The number of people. Someone with two shifts counts once. |
+| The rule | **Starting by a time**: shifts that start at that time or earlier (opening). **Working until a time**: shifts that end at that time or later (closing). **Working that day**: any shift. **Present all through**: that many people on shift at every moment between two times; the alert says when it first falls short. |
+| Days | The weekdays it applies to; Monday to Friday unless changed. |
+| Count people working from home | Off unless ticked: a shift marked WFH does not count. |
+| Switched on | Untick to keep a rule without checking it. |
+
+What counts is a shift on the rota that day. A comment does not, nor does a
+shift hidden under approved time off, nor a GP's sessions. A rule is checked
+from today on, and never on a bank holiday.
+
+**Who sets them.** A manager for all teams sets any rule. A team manager sets
+rules for their own teams (a team must be chosen) and sees those, together
+with the rules that name a department alone. Staff see none. Every change is
+in the Activity log.
+
 ## Typing a shift
 
 Select a cell and start typing, or double-click it, or press Enter. A box opens
