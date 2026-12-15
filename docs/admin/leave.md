@@ -63,11 +63,12 @@ a manager needs, all worked out for them:
 
 - The weeks are counted from the person's start date, or the year's start if they were
   already here, to their finish date, or the year's end. **A part week counts as a whole
-  week.**
+  week, and a year is 52 weeks, never 53**: 365 days is 52 weeks and a day, and the odd
+  day (the split first and last weeks) is not a week of its own. Someone here all year
+  shows "52 weeks of 52".
 - The share is the full-year figure divided by 52, times the weeks.
 - The total is rounded **once**, to the nearest half hour (a quarter of an hour rounds up), and
-  never exceeds the full-year figure. That second rule is why a person who is here for
-  the whole of a 53-week year still gets exactly their allowance.
+  never exceeds the full-year figure.
 - **For a GP the one rounding is to the nearest whole session** (4 h 10 min; half a session
   rounds up), not the half hour, whether the full-year figure was worked out or typed. A
   salaried GP on 200 h a year who starts on 1 July gets 27/52 of it, 103 h 51 min, which is
@@ -92,10 +93,11 @@ a new contract there starts a new allowance from its date by itself.
 | **Reason** | Required. It is recorded with the change. |
 
 - The year's first allowance must already be entered; the dialog says so if not.
-- **The week of the change counts on both sides.** The practice chose this: the week in
-  which the change falls is counted at the old figure and again at the new one, and the
-  total is then capped at the larger of the two full-year figures, so it can never be more
-  than a full year of the better terms.
+- **The two sides add up to the person's weeks in the year**, 52 for someone here all
+  year. The week in which the change falls is counted once, at the old figure; the new
+  figure has the weeks that are left. A change on 1 July 2026 is 26 weeks at the old
+  figure and 26 at the new. (Until December 2026 that week was counted on both sides,
+  which showed 53 weeks in a year.)
 - A change dated today or earlier copies the new weekly hours and days onto the profile
   at once, unless a later change is already in force: a back-dated change is recorded and
   works out its own days, but it does not undo the later one. A change dated in the future

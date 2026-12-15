@@ -1,11 +1,14 @@
 """LEAVE-10 to 13. Each Allowance row of the year is a period from its
 from_day to the day before the next row, cut to the person's employment
-and the year. weeks = days / 7 rounded up (a part week is whole, on both
-sides of a change: the week of the change counts twice, the practice's
-deliberate choice). The shares are summed, rounded ONCE to the nearest
-half hour (ties up), then capped at the largest full-year figure among the
-rows, which is also what makes a 53-week whole year exactly the full
-allowance (LEAVE-13).
+and the year. A year is 52 weeks, never 53 (amended December 2026): the
+weeks are counted from the person's first day in the year, days / 7
+rounded up (a part week is whole) and never more than 52, and a period's
+weeks are the count to its last day less the count to the day before it
+starts. So the periods of a whole year add up to exactly 52, the week a
+change falls in is counted once, for the earlier period, and someone here
+all year has exactly the full allowance (LEAVE-13). The shares are
+summed, rounded ONCE to the nearest half hour (ties up), then capped at
+the largest full-year figure among the rows.
 
 A GP's allowances are whole sessions: for a GP the one rounding is to the
 nearest whole session (4 h 10 min, a half session rounding up) instead of
@@ -24,6 +27,7 @@ from leave.services import hours, years
 from people.models import Allowance
 
 FIELD = {"annual": "annual_hours", "bank_holiday": "bank_holiday_hours"}
+WEEKS = 52          # a leave year, however its first and last weeks are split
 
 
 @dataclass(frozen=True)
@@ -60,6 +64,7 @@ def allowance(person, year, account):
     field = FIELD[account]
     year_end = years.year_end(year)
     total, lines = Fraction(0), []
+    first_day, counted = None, 0         # the person's first day in the year; the weeks counted so far
     for i, row in enumerate(rows):
         start = max(row.from_day, person.start_date, year)
         end = rows[i + 1].from_day - timedelta(days=1) if i + 1 < len(rows) else year_end
@@ -68,9 +73,11 @@ def allowance(person, year, account):
         if end < start:
             continue
         days = (end - start).days + 1
-        weeks = -(-days // 7)
+        first_day = first_day or start
+        to_here = min(WEEKS, -(-((end - first_day).days + 1) // 7))
+        weeks, counted = to_here - counted, to_here
         full = getattr(row, field)
-        share = _exact(person, full) * weeks / 52
+        share = _exact(person, full) * weeks / WEEKS
         total += share
         lines.append(Line(start, end, days, weeks, full, _display(share)))
     cap = max(_exact(person, getattr(r, field)) for r in rows)

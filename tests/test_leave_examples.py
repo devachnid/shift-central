@@ -216,14 +216,14 @@ def test_lv_08a_hours_increase_mid_year():
     sam = make_person(start_date=date(2020, 1, 6))
     make_allowance(sam, Y26, 138, 48)
     make_allowance(sam, Y26, Decimal("172.5"), 60, from_day=date(2026, 7, 1), weekly_hours=Decimal("37.5"), days_per_week=5)
-    assert balances.statement(sam, Y26).annual_allowance == h("158.5")
+    assert balances.statement(sam, Y26).annual_allowance == h("155.5")
 
 
 def test_lv_08b_hours_decrease_mid_year_with_leave_booked_after(boss):
     sam = full_timer()
     make_allowance(sam, Y26, Decimal("172.5"), 60)
     make_allowance(sam, Y26, 138, 48, from_day=date(2026, 7, 1), weekly_hours=Decimal("30"), days_per_week=5)
-    assert balances.statement(sam, Y26).annual_allowance == h("158.0")
+    assert balances.statement(sam, Y26).annual_allowance == h("155.5")
     for offset in range(5):                                      # the week of 3 August at 6 h a day
         make_entry(sam, date(2026, 8, 3) + timedelta(days=offset), start=time(9), finish=time(15, 30), break_minutes=30)
     b = bookings.book(boss.user, sam, holiday(), date(2026, 8, 3), date(2026, 8, 7), "whole")

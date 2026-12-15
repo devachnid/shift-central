@@ -53,8 +53,8 @@ def test_a_gp_here_all_year_gets_exactly_the_full_figure():
 
 
 def test_a_typed_figure_that_is_not_whole_sessions_is_still_met_in_full_by_a_whole_year():
-    # 55 h is 13.2 sessions. 53 weeks of 52 is 56.06 h, 13.45 sessions, which rounds DOWN to
-    # 13 sessions (54 h 10 min): without the rule for a GP at the cap, LEAVE-13 would not hold.
+    # 55 h is 13.2 sessions, which rounds DOWN to 13 sessions (54 h 10 min): without the rule
+    # for a GP at the cap, LEAVE-13 would not hold.
     gp = make_person(is_gp=True, start_date=date(2020, 1, 6))
     make_allowance(gp, Y27, Decimal("210"), Decimal("55"))
     assert hours.fmt(prorata.allowance(gp, Y27, "annual").seconds) == "210 h"
@@ -66,9 +66,9 @@ def test_a_gps_change_of_sessions_is_rounded_once_to_a_whole_session():
     make_allowance(gp, Y27, Decimal("200"), Decimal("50"))                                   # 6 sessions a week
     make_allowance(gp, Y27, Decimal("266.6667"), Decimal("66.6667"), from_day=date(2027, 7, 1))   # 8 from July
     pr = prorata.allowance(gp, Y27, "annual")
-    assert [l.weeks for l in pr.lines] == [26, 27]
-    # 200 × 26/52 + 266.6667 × 27/52 = 238.46 h = 57.23 sessions
-    assert pr.seconds == 57 * hours.GP_SESSION and not pr.capped
+    assert [l.weeks for l in pr.lines] == [26, 26]
+    # 200 × 26/52 + 266.6667 × 26/52 = 233.33 h = 56 sessions
+    assert pr.seconds == 56 * hours.GP_SESSION and not pr.capped
 
 
 def test_the_statement_says_which_rounding_was_used():
