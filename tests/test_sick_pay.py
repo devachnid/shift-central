@@ -225,3 +225,62 @@ def test_two_entries_on_one_day_share_what_is_left():
         BookingDay.objects.create(booking=b, day=day, cost_seconds=4 * 3600, source="half")
     last = [s for s in sick_pay.shares(p) if s.day == day]
     assert [(s.full, s.half) for s in last] == [(4 * 3600, 0), (3600, 3 * 3600)]
+
+
+# Service, the payroll report and the sickness summary.
+
+def test_service_counts_from_the_continuous_service_date():
+    p = _person(scheme=(("0", "1", "1"), ("5", "6", "6")), start_date=date(2024, 1, 8))
+    assert sick_pay.months(p, date(2026, 6, 30)) == (D("1"), D("1"))
+    p.service_date = date(2020, 9, 1)                        # earlier service the contract recognises
+    p.save()
+    assert sick_pay.months(p, date(2026, 6, 30)) == (D("6"), D("6"))
+    assert sick_pay.months(p, date(2025, 8, 31)) == (D("1"), D("1")) and sick_pay.months(p, date(2025, 9, 1)) == (D("6"), D("6"))
+
+
+def test_the_payroll_report_splits_the_months_sickness_by_pay():
+    from payroll.services import report, xlsx
+    from people.models import Person
+    p = _person()
+    _sick(p, date(2026, 1, 5), 30)                           # to 13 Feb: full pay runs out on 3 Feb
+    q = make_person(first_name="Quin", weekly_hours=D("37.5"), days_per_week=5)
+    make_contract(q)
+    _sick(q, date(2026, 2, 2), 2)                            # no scheme
+    rows = {r.person.pk: r for r in report.rows(Person.objects.all(), date(2026, 2, 1))}
+    feb = rows[p.pk]
+    assert feb.sickness == 10 * DAY and feb.sick_pay_tracked
+    assert (feb.sick_full, feb.sick_half, feb.sick_ssp) == (MONTH - 20 * DAY, 10 * DAY - (MONTH - 20 * DAY), 0)
+    assert feb.sick_full + feb.sick_half + feb.sick_ssp == feb.sickness
+    assert not rows[q.pk].sick_pay_tracked and rows[q.pk].sick_full == 0
+    assert xlsx._row(feb, [])[11:14] != [None, None, None] and xlsx._row(rows[q.pk], [])[11:14] == [None, None, None]
+    body = _manager().get("/reports/payroll/?month=2026-02").content.decode()
+    assert "full pay 12 h 30 min" in body and "half pay 62 h 30 min" in body
+
+
+def test_a_month_sent_before_sick_pay_was_reported_shows_no_correction_for_it():
+    from payroll.services import report
+    p = _person()
+    _sick(p, date(2026, 1, 5), 30)
+    now = {str(r.person.pk): r for r in report.rows([p], date(2026, 2, 1))}
+    sent = {pk: {k: v for k, v in r.figures().items() if k not in report.SICK_PAY_FIELDS} for pk, r in now.items()}
+    assert report.differences(date(2026, 2, 1), sent, now) == []
+    sent[str(p.pk)]["sick_half"] = 0                         # reported, and since changed
+    assert [c.field for c in report.differences(date(2026, 2, 1), sent, now)] == ["sick_half"]
+
+
+def test_the_sickness_summary_shows_what_is_left_and_how_each_entry_is_paid():
+    from absence.services import onepager
+    from tests.factories import make_user_for
+    p = _person()
+    _sick(p, date(2026, 1, 5), 30)
+    boss = make_person(first_name="Boss")
+    user = make_user_for(boss, is_all_teams_manager=True)
+    data = onepager.summary(user, date(2026, 1, 1), date(2026, 6, 30), person=p)
+    row = data["people"][0]
+    assert (row.full_left, row.half_left) == ("0 of 21.7", "13.3 of 21.7")
+    assert data["episodes"][0].pay_text == "full pay 21.7 days · half pay 8.3 days from 3 Feb 2026"
+    people, entries = onepager.sections(data)[2], onepager.sections(data)[3]
+    assert people[1][-2:] == ["Full pay left (days)", "Half pay left (days)"] and people[2][0][-2:] == ["0 of 21.7", "13.3 of 21.7"]
+    assert entries[1][-1] == "Sick pay" and entries[2][0][-1].startswith("full pay 21.7 days")
+    nobody = onepager.summary(user, date(2026, 1, 1), date(2026, 6, 30), person=boss)["people"][0]
+    assert (nobody.full_left, nobody.half_left) == ("", "")

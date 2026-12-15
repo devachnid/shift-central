@@ -31,6 +31,9 @@ class Person(models.Model):
                              related_name="people")
     start_date = models.DateField()
     end_date = models.DateField(null=True, blank=True)
+    # Practice HR's continuous service date: what a sick pay step's years of
+    # service count from. Null until Practice HR sends one; the start date then.
+    service_date = models.DateField(null=True, blank=True)
     # HR's contract unit is "sessions": a GP, whose sessions come from the
     # rota app (spec 2) and who has no weekly hours here.
     is_gp = models.BooleanField(default=False)

@@ -11,15 +11,18 @@ from datetime import date, timedelta
 from django.utils import timezone
 
 from leave.models import Booking, BookingDay
-from leave.services import hours, leavers, sessions
+from leave.services import hours, leavers, sessions, sick_pay
 from people.models import Person
 from people.services import access
 from shifts.models import Entry, GpSession
 
-FIELDS = ("worked", "paid_leave", "total", "paid_overtime", "unpaid", "sickness", "sickness_instances", "toil_taken", "leave_half_days")
-HOUR_FIELDS = ("worked", "paid_leave", "total", "paid_overtime", "unpaid", "sickness", "toil_taken")
+SICK_PAY_FIELDS = ("sick_full", "sick_half", "sick_ssp")       # the month's sickness by the pay it falls on (leave.services.sick_pay)
+FIELDS = ("worked", "paid_leave", "total", "paid_overtime", "unpaid", "sickness", "sickness_instances", "toil_taken", "leave_half_days",
+          *SICK_PAY_FIELDS)
+HOUR_FIELDS = ("worked", "paid_leave", "total", "paid_overtime", "unpaid", "sickness", "toil_taken", *SICK_PAY_FIELDS)
 LABELS = {"worked": "Worked", "paid_leave": "Paid leave", "total": "Total to pay", "paid_overtime": "Paid overtime", "unpaid": "Unpaid leave",
           "sickness": "Sickness", "sickness_instances": "Sickness instances", "toil_taken": "TOIL taken", "leave_half_days": "Leave days",
+          "sick_full": "Sickness on full pay", "sick_half": "Sickness on half pay", "sick_ssp": "Sickness, statutory sick pay only",
           "started": "Started", "leaves": "Leaves", "leaver_balance": "Leaver's leave remaining"}
 EARLIEST = date(2026, 1, 1)
 
@@ -37,6 +40,10 @@ class Row:
     sickness_instances: int = 0
     toil_taken: int = 0
     leave_half_days: int = 0
+    sick_full: int = 0
+    sick_half: int = 0
+    sick_ssp: int = 0
+    sick_pay_tracked: bool = False                  # the person has a scheme, so the three figures above mean something
     types: dict = field(default_factory=dict)       # always-reported types present: name -> {"days", "seconds"}
     started: date | None = None
     leaves: date | None = None
@@ -194,6 +201,13 @@ def rows(people, month):
             else:
                 r.paid_leave += cost
         r.sickness_instances = instances.get(p.pk, 0)
+        sick = {bd.booking_id for bd in days_of.get(p.pk, ()) if bd.booking.type.sickness}
+        taken = sick_pay.shares(p) if sick else None         # None too for someone with no scheme
+        if taken is not None:
+            r.sick_pay_tracked = True
+            for share in taken:
+                if share.booking_id in sick and first <= share.day <= last:
+                    r.sick_full, r.sick_half, r.sick_ssp = r.sick_full + share.full, r.sick_half + share.half, r.sick_ssp + share.none
         r.total = r.worked + r.paid_leave
         if first <= p.start_date <= last:
             r.started = p.start_date
@@ -274,6 +288,8 @@ def differences(past, sent, now):
             continue
         was, is_now = _flat(sent.get(pk, {})), _flat(now[pk].figures()) if pk in now else _flat({})
         for key in sorted(set(was) | set(is_now)):
+            if key in SICK_PAY_FIELDS and pk in sent and key not in sent[pk]:
+                continue                # sent before sick pay was reported: nothing was said, so nothing is corrected
             a, b = was.get(key), is_now.get(key)
             if a == b or (not a and not b):
                 continue

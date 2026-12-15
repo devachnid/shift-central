@@ -219,7 +219,8 @@ day; days are shown by dividing by the person's average working day.
 
 A day can be split, when full pay runs out part-way through it. A day drops out of the count a year after it was
 taken, so full pay comes back gradually. A step up in the scheme applies from the anniversary that reaches it,
-and service is counted from the start date, as for leave. Past schedule entries (dates only) count what the
+and service is counted from the **continuous service date** in Practice HR (the start date until Practice HR
+sends one), so earlier service the contract recognises counts. Past schedule entries (dates only) count what the
 working pattern has for each of their days, or a seventh of the working week a day without one. Cancelled
 entries and anything that is not a sickness type do not count.
 
@@ -231,12 +232,16 @@ entries and anything that is not a sickness type do not count.
 - On a sickness entry (**View**), to the person and their manager: *Sick pay: full pay 21.7 days · half pay
   8.3 days from Tue 3 Feb 2026*, and *statutory sick pay only … from* the first day with neither.
 - In the **Time off** dialog, as a sickness entry is typed, before it is saved.
+- On the **sickness summary**: each person's *Full pay left* and *Half pay left* as at the end of the range
+  ("17.7 of 21.7" days), and how each listed entry is paid. Both are in the PDF and the Excel.
+- On the **payroll report**: under a person's *Sickness* hours, the hours of the month on full pay, on half pay
+  and with statutory sick pay only; three columns in the Excel. They are blank for someone with no scheme. A
+  month sent to the bureau before this was reported shows no correction for it.
 
 Nothing is stored: every figure is worked out from the sickness entries and the scheme each time, so correcting
 an entry, or the scheme in Practice HR, corrects everything after it.
 
-**Not in this release:** these figures are not on the payroll report or the sickness summary, and nobody is
-emailed when full or half pay runs out.
+**Not in this release:** nobody is emailed when full or half pay runs out.
 
 ## Leavers
 

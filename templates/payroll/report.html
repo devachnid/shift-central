@@ -15,7 +15,7 @@
   <span class="muted">{% if run %}Sent to the bureau on {{ run.sent_at|date:"j M Y" }} by {{ run.sent_by.person.name|default:run.sent_by.email|default:"—" }}{% else %}Not yet sent — a draft until it is marked sent{% endif %}</span>
 </form>
 {% if person %}<p class="flash flash-warning">Showing {{ person.name }} only. The download is theirs alone{% if all_teams %}; Mark as sent covers everyone{% endif %}.</p>{% endif %}
-<p class="field-help">{{ month|date:"F Y" }}: hours worked from the rota (the days still to come as it stands), paid leave and the rest from the bookings. Hours worked plus paid leave is the total to pay. The bureau does the pay.</p>
+<p class="field-help">{{ month|date:"F Y" }}: hours worked from the rota (the days still to come as it stands), paid leave and the rest from the bookings. Hours worked plus paid leave is the total to pay. The bureau does the pay. Where someone has a sick pay scheme, their sickness is split into the hours on full pay, on half pay and with statutory sick pay only.</p>
 {% for t in teams %}
 <section class="report-block">
   <h2>{{ t.team }}</h2>
@@ -24,7 +24,7 @@
     <tbody>
     {% for r in t.rows %}
     <tr><td>{{ r.person.name }}</td><td>{{ r.worked|hm }}</td><td>{{ r.paid_leave|hm }}</td><td><strong>{{ r.total|hm }}</strong></td><td>{{ r.paid_overtime|hm }}</td><td>{{ r.unpaid|hm }}</td>
-        <td>{{ r.sickness|hm }}</td><td>{{ r.sickness_instances }}</td><td>{{ r.toil_taken|hm }}</td><td>{{ r.leave_days_text }}</td>
+        <td>{{ r.sickness|hm }}{% if r.sick_pay_tracked and r.sickness %}<br><span class="field-help">full pay {{ r.sick_full|hm }}{% if r.sick_half %} · half pay {{ r.sick_half|hm }}{% endif %}{% if r.sick_ssp %} · SSP only {{ r.sick_ssp|hm }}{% endif %}</span>{% endif %}</td><td>{{ r.sickness_instances }}</td><td>{{ r.toil_taken|hm }}</td><td>{{ r.leave_days_text }}</td>
         {% for n in type_names %}<td>{% with slot=r.types|get_item:n %}{% if slot %}{{ slot.days }} day{{ slot.days|pluralize }}, {{ slot.seconds|hm }}{% endif %}{% endwith %}</td>{% endfor %}
         <td>{% if r.started %}Started {{ r.started|date:"j M" }}{% endif %}{% if r.leaves %}Leaves {{ r.leaves|date:"j M" }}{% if r.leaver_balance is not None %} · {{ r.leaver_balance|hm }}{% if r.leaver_balance < 0 %} over{% else %} remaining{% endif %}{% endif %}{% endif %}</td></tr>
     {% endfor %}

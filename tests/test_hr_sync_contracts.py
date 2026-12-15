@@ -19,7 +19,7 @@ from tests.factories import make_allowance, make_contract, make_person
 
 pytestmark = pytest.mark.django_db
 SAMPLE = Path(__file__).parent / "data" / "people_feed.json"
-SAMPLE_SHA256 = "555b68deea3b2b02f9dda18e94a1eea8517caa6bcb898e0e8cda8831a9344dfe"
+SAMPLE_SHA256 = "660e96daeb47e5a28e1acfa30e9ee5a389e48395fa08b55e5d41c2fecd262e99"
 
 
 class Feed:
@@ -276,3 +276,12 @@ def test_a_sick_pay_step_that_cannot_be_read_stops_the_sync():
     people[2]["contracts"][0]["sick_pay"][0]["full_months"] = "lots"
     run = hr_sync.sync(Feed(people))
     assert not run.ok and "contracts" in run.message and not Person.objects.exists()
+
+
+def test_the_sync_copies_the_continuous_service_date():
+    hr_sync.sync(Feed(_sample()))
+    assert _person(103).service_date == date(2012, 9, 3) and _person(103).start_date == date(2015, 1, 5)
+    assert _person(101).service_date == date(2025, 6, 1)
+    people = _sample()
+    del people[2]["employment"]["continuous_service"]        # an older Practice HR: the start date is used instead
+    assert hr_sync.sync(Feed(people)).ok and _person(103).service_date is None

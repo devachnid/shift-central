@@ -28,7 +28,7 @@ from people.services.hr_client import HRClient, HRError
 log = logging.getLogger("people.hr_sync")
 
 NEVER_SEEN_AFTER = timedelta(days=1)
-HR_FIELDS = ("first_name", "last_name", "name", "email", "team", "start_date", "end_date", "is_gp")
+HR_FIELDS = ("first_name", "last_name", "name", "email", "team", "start_date", "end_date", "service_date", "is_gp")
 
 
 class BadRecord(Exception):
@@ -119,6 +119,7 @@ def _parse(record, position):
     if fields["start_date"] is None:
         raise BadRecord(f"record {position} in the feed: missing or bad start")
     fields["end_date"] = _field(employment, "end", _date, required=False, position=position)
+    fields["service_date"] = _field(employment, "continuous_service", _date, required=False, position=position)
     fields["is_gp"] = record.get("unit") == "sessions"
     fields["team_name"] = None          # no position today: see _apply
     if record.get("positions"):

@@ -7,7 +7,7 @@ and the scheme each time it is asked for.
 
 The scheme is the contract's, kept in Practice HR and copied here with it:
 so many months on full pay, then so many on half pay, by complete years of
-service. A month is a twelfth of a year of the person's working week (52
+service, counted from Practice HR's continuous service date. A month is a twelfth of a year of the person's working week (52
 weeks ÷ 12), so two months for someone on 30 hours a week is 260 hours.
 
 Sickness is counted over a rolling 12 months. Each working day off sick is
@@ -71,7 +71,7 @@ def months(person, day, held=None):
     contract = _contract(list(person.contracts.all()) if held is None else held, day)
     if contract is None:
         return None
-    service = entitlement.service_years(person.start_date, day)
+    service = entitlement.service_years(person.service_date or person.start_date, day)
     reached = [(Decimal(full), Decimal(half)) for after, full, half in contract.sick_pay if int(after) <= service]
     return reached[-1] if reached else (Decimal(0), Decimal(0))
 
