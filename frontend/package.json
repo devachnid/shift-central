@@ -9,7 +9,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "preact": "^10.26.0"
+    "preact": "^11.3.0"
   },
   "devDependencies": {
     "@preact/preset-vite": "^2.10.0",
