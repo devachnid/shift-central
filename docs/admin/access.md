@@ -75,7 +75,9 @@ requirements' table.
 The one case where "their team's people" and "themselves" differ: a team manager
 sees their own team's list in full including themselves, but opens **their own**
 profile read-only, since nobody manages themselves. A manager's own hours and
-allowances are set by an all-teams manager.
+allowances are set by an all-teams manager. Shifts are the exception for an
+all-teams manager only, who enters their own on the rota; a team manager's are
+entered by another manager.
 
 A page someone may not open answers "You can't open that"; the menu does not
 offer them the item in the first place.

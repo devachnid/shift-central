@@ -15,9 +15,9 @@ This is the *reference* for what each setting means once you are in there.
 | [Access](access.md) | The three roles, where each is set, what each can see and do (leave included), the Permissions link and its own-leave tick, sessions and signing out, the two logs |
 | [The rota](rota.md) | The grid, typing a shift and what the parser reads, the right-click menu, copying weeks, templates, overtime, notify staff, options and filters, time off on the grid, the hours report, who's in today, the phone view, GP sessions |
 | [Leave](leave.md) | Allowances and hours changes, allowances worked out from the contract and the Allowances page, what a day costs, requesting and booking, approving, cancelling and editing, adjustments, bank holidays, blackouts, leave types, the statement and how to read it, the year planner and the leave report, the emails and the reminder, GPs, the one-off import of leave approved in the old leave system, and what is not built yet (repeating time off, the approval variants, other imports) |
-| [Absence and payroll](absence.md) | Recording sickness and the join-on warning, instances and triggers, converting holiday to sickness, the past schedule section for 2026, the sickness and leave summaries (PDF or Excel), the leaver, return and year-end flags, the payroll report (each column, Mark as sent, corrections), the emails and the daily command |
+| [Absence and payroll](absence.md) | Recording sickness and the join-on warning, instances and triggers, converting holiday to sickness, the past schedule section for 2026, sick pay (full and half pay left), the sickness and leave summaries (PDF or Excel), the leaver, return and year-end flags, the payroll report (each column, Mark as sent, corrections), the emails and the daily command |
 | [Engagement](engagement.md) | Open shifts (posting, claiming, deciding, who is told), messages and the Inbox, the notice board, uploads (the shared area and a person's documents), the Outbox, the Dashboard, Shifts and Staff by hour reports, putting the app on a phone and turning notifications on, and what the server needs for them |
-| [The Practice HR and GP feeds](sync.md) | Practice HR: what the fifteen-minute sync changes and never changes (contracts and weekly hours included), the Health card's figures (people, allowances and leave) and what to do about each, Sync now, running it by hand and the dry run. The GP rota app: sessions read every fifteen minutes, the unmatched list; and GP leave served to the rota app, with its token |
+| [The Practice HR and GP feeds](sync.md) | Practice HR: what the fifteen-minute sync changes and never changes (contracts, weekly hours, the continuous service date and sick pay schemes included), the Health card's figures (people, allowances and leave) and what to do about each, Sync now, running it by hand and the dry run. The GP rota app: sessions read every fifteen minutes, the unmatched list; and GP leave served to the rota app, with its token |
 | [Setting up](setup.md) | The go-live order, the notes for upgrading a box and the allowances first run, then backups and restore |
 
 ## The mental model
@@ -56,7 +56,9 @@ once (or, for the Practice HR box, at the person's next sign-in).
 **Nobody manages themselves.** A manager opens their own profile read-only. Their
 hours and allowances are set by another manager, and so is their leave approved by another
 manager (the practice manager's own leave can be switched to need no approval, on their
-Permissions link, by another all-teams manager).
+Permissions link, by another all-teams manager). The one exception is the rota: an all-teams
+manager enters their own shifts, because the practice manager has nobody above them to do it
+([The rota](rota.md)). A team manager does not.
 
 **The Django admin (`/admin/`) is for the superuser, for setup and repair only.**
 Every day-to-day screen is the app's own. The one thing the admin is needed for

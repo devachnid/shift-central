@@ -364,7 +364,7 @@ managers, a practice total.
 | **Total to pay** | **Worked plus Paid leave**: the hours the bureau pays. Sickness, Unpaid leave and the always-reported types' columns are outside it |
 | **Paid overtime** | Shifts marked as overtime to be paid |
 | **Unpaid leave** | Leave hours resolving unpaid, including Unpaid leave |
-| **Sickness** | Hours of Sick leave days. It is not in Paid leave; sickness pay is the bureau's to work out |
+| **Sickness** | Hours of Sick leave days. It is not in Paid leave; sickness pay is the bureau's to work out. For someone with a [sick pay scheme](#sick-pay), a line under the figure splits the month's hours: "full pay 15 h · half pay 7 h 30 min · SSP only 7 h 30 min" (half pay and SSP only appear when they are not zero). Nothing is shown for someone with no scheme |
 | **Instances** | Sickness entries that overlap the month (past schedule entries excluded) |
 | **TOIL taken** | TOIL hours taken, shown on their own as well as being inside Paid leave |
 | **Leave days** | Annual leave and bank holiday days taken, a half day or a timed booking as ½ (3½). Only days that cost something count: a weekend or a part-timer's day off inside a booking is not a leave day |
@@ -380,7 +380,8 @@ leave remaining ("negative = over").
 **Download Excel** gives `payroll-2026-10.xlsx`: a **Payroll** sheet (a heading row "October 2026 —
 Draft" or "— Sent 30 Oct 2026", then Name, Team, Worked, Paid leave, Total to pay, Paid overtime,
 Unpaid leave, Sickness, Sickness instances, TOIL taken, Leave days, a days and an hours column for
-each type present, Started, Leaves, Leaver's leave remaining), a **Corrections** sheet and a **Starters
+each type present, Started, Leaves, Leaver's leave remaining, then Sickness on full pay, Sickness on half
+pay and Sickness, statutory sick pay only, which are blank for someone with no sick pay scheme), a **Corrections** sheet and a **Starters
 and leavers** sheet. In the Excel, hours are **decimal hours** to two places (7.5, so the bureau can add them
 up), days are numbers and names are plain text. It is a draft until marked sent.
 

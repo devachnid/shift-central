@@ -607,6 +607,12 @@ days from nothing are not lines of the sum above. A second table under it, heade
 draws on no allowance*, lists them for the record ("Tue 2 Mar: Sick leave", "Requested: Training
 3 Mar") with their hours. They are in no figure.
 
+**Sick pay.** Where the person's contract in Practice HR carries a sick pay scheme, the statement
+also has a *Sick pay* block: **Full pay left** and **Half pay left** in working days, each out of what the scheme
+gives and with the days used, the rolling 12 months they are counted over, and a line for any days
+after both ran out, on statutory sick pay only. It is no part of the leave sum; how it is worked
+out is in [Absence](absence.md#sick-pay).
+
 An approved TOIL booking dated in the future already reduces the remaining figure, as an
 approved holiday does. Hours worked and marked TOIL for a day not yet reached do not count until
 that day.
