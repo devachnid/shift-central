@@ -55,7 +55,8 @@ is wrong, change it in Practice HR and it arrives within fifteen minutes (or pre
 | **Start date** | HR's employment start. Required: a record in the feed with no start date makes the whole sync fail (see [sync](sync.md#when-the-sync-fails)). Someone whose start date is in the future is *Starting*, not *Current*. |
 | **Finish date** | HR's employment end; blank while employed. After it passes, the person leaves the *Current* list and appears under *Left*. They stay on record. The Health card lists leavers in the next 30 days. |
 | **GP** | True when HR's contract unit for the person is *sessions*. A GP has no weekly hours or days per week here (their sessions come from the GP rota app, [read-only on the rota](rota.md#gps)). If a GP shows as an ordinary member of staff, or the reverse, the fault is the contract in HR. |
-| **Contracts** | Every contract of the person's employment in HR: its dates, weekly hours or sessions, and annual leave terms. Not shown as a field; they are what **Weekly hours** below and the [worked-out allowances](leave.md#allowances-worked-out-from-the-contract) come from. A person with none in force is listed on Staff › Allowances under *Contracts to look at in Practice HR*. |
+| **Continuous service date** | HR's date that service counts from, where the contract recognises service before the start date. Not shown as a field. A [sick pay](absence.md#sick-pay) step is counted from it (from the start date until HR sends one); leave allowance steps count from the start date. |
+| **Contracts** | Every contract of the person's employment in HR: its dates, weekly hours or sessions, annual leave terms and sick pay scheme. Not shown as a field; they are what **Weekly hours** below, the [worked-out allowances](leave.md#allowances-worked-out-from-the-contract) and the [sick pay](absence.md#sick-pay) figures come from. A person with none in force is listed on Staff › Allowances under *Contracts to look at in Practice HR*. |
 
 ## Typed here: the Display tab
 
@@ -108,6 +109,9 @@ shows a leaver's line, "Leaves on 14 Oct 2026: 18 h 30 min of annual leave remai
 the figure at the leaving date ([Leavers](absence.md#leavers)). And a sickness line, "Sickness: 4 instances in the
 last six months (Trigger 2)" or "Sickness: none in the last six months", which the person sees on their own
 statement and My leave too ([Recording sickness](absence.md#recording-sickness)).
+For someone whose contract in Practice HR carries a sick pay scheme, a **Sick pay** block follows: *Full pay
+left* and *Half pay left* in working days, out of what the scheme gives, with the 12 months they are counted
+over. The person sees it too; it is absent for someone with no scheme ([Sick pay](absence.md#sick-pay)).
 
 ## Typed here: the Notes tab
 
@@ -135,7 +139,8 @@ managers only; see [Access](access.md#the-permissions-link)) and **History**
 
 A manager does not manage themselves, so a manager opens their own profile
 read-only and without Notes; another manager with access to them sets their hours.
-For a practice manager, that means another all-teams manager.
+For a practice manager, that means another all-teams manager. (Their own shifts are
+different: an all-teams manager enters those on [the rota](rota.md) themselves.)
 
 **Permissions** (all-teams managers) holds two things: the team ticks, and **Own leave needs no
 approval**. The tick is for the practice manager, whose own leave is then recorded as soon as

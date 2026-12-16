@@ -29,7 +29,10 @@ One request goes to `PRACTICE_HR_URL` + `/api/v1/people` with the bearer token
 
 - Each record in the feed is matched to a person by **Practice HR's employee id**.
   A new id creates a person; a known one has its HR fields overwritten: first and
-  last name, full name, email, team, start date, finish date and GP.
+  last name, full name, email, team, start date, finish date, continuous service
+  date and GP. The continuous service date is what a [sick pay](absence.md#sick-pay)
+  step is counted from; a feed that does not carry it (an older Practice HR) leaves
+  it empty and the start date is used.
 - A **team name not seen before creates a team**. A person whose team changed is
   moved to the new one. A record with no position keeps the team the person
   already has: HR's feed gives today's positions, so someone between posts has
@@ -46,7 +49,8 @@ One request goes to `PRACTICE_HR_URL` + `/api/v1/people` with the bearer token
   "from Practice HR", so you can see when a finish date arrived. A run that changes
   nothing writes nothing.
 - **Each record's contracts are copied**: dates, weekly hours or sessions, the type's
-  full-time week and the annual leave terms in force. The copy replaces what was held for
+  full-time week, the annual leave terms in force and the sick pay scheme (months on
+  full pay and on half pay, by years of service). The copy replaces what was held for
   that person. A feed that does not carry contracts (an older Practice HR) leaves the copy
   alone. The copy is not in the Activity log: Practice HR records who changed a contract,
   and every allowance figure that results is recorded here.
