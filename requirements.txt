@@ -6,12 +6,12 @@ attrs==26.1.0
 certifi==2026.10.23
 cffi==2.1.1
 charset-normalizer==3.5.2
-cryptography==50.0.1
+cryptography==51.0.1
 django-unfold==0.104.1
 Django==5.2.20
 et_xmlfile==2.0.0
 frozenlist==1.8.0
-gunicorn==26.0.0
+gunicorn==27.0.1
 http_ece==1.2.1
 idna==3.20
 iniconfig==2.3.0
