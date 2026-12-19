@@ -244,6 +244,7 @@ comment syntax after one):
 | `DB_PATH` | Where the SQLite database lives. Unset, it sits beside `manage.py`, which is what development wants; production points it at `/var/lib/shift-central/db.sqlite3`, out of the read-only code tree, because SQLite needs to write the directory its database is in. |
 | `ALLOWED_HOSTS` | Comma-separated hostnames the app answers for. |
 | `CSRF_TRUSTED_ORIGINS` | Comma-separated `https://` origins allowed to POST. |
+| `HELP_URL` | Optional. The staff help site, linked as **Help** in the side panel and the phone's Menu. Defaults to `https://help.ashgrovemedicalgroup.app/`; set it empty to hide the link. |
 | `PRACTICE_HR_URL` | Practice HR's address, `https://hr.example.org`, with no trailing path. Sign-in and the people feed both use it. It must be `https`: the client refuses to send the token over anything else. Unset, the login page offers only the superuser's password form and `hr_sync` refuses to run. |
 | `HR_API_TOKEN` | The bearer token `hr_sync` sends, one of Practice HR's `HR_API_TOKENS`. Unset, `hr_sync` refuses to run and says so. |
 | `OIDC_RP_CLIENT_ID`, `OIDC_RP_CLIENT_SECRET` | Printed once by `register_oidc_client` in Practice HR. |

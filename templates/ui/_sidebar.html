@@ -25,12 +25,20 @@
         {% for child in item.children %}{% if not child.own %}<a class="phone-menu-link" href="{{ child.url }}"{% if child.dialog %} data-dialog{% endif %}>{{ child.label }}</a>{% endif %}{% endfor %}
       </div>
       {% endfor %}
+      {% if help_url %}
+      <div class="phone-menu-section">
+        <a class="phone-menu-head" href="{{ help_url }}" target="_blank" rel="noopener">Help <span class="visually-hidden">(opens in a new tab)</span></a>
+      </div>
+      {% endif %}
       <form method="post" action="{% url 'logout' %}" data-logout data-unsubscribe-url="{% url 'push-unsubscribe' %}">{% csrf_token %}
         <button type="submit" class="phone-menu-logout">Log out</button>
       </form>
     </div>
   </details>
   <div class="sidebar-foot">
+    {% if help_url %}
+    <a class="sidebar-help" href="{{ help_url }}" target="_blank" rel="noopener" aria-label="Help (opens in a new tab)"><svg class="nav-icon" aria-hidden="true"><use href="{% static 'img/icons.svg' %}#help"></use></svg><span class="nav-label">Help</span></a>
+    {% endif %}
     <form method="post" action="{% url 'logout' %}" data-logout data-unsubscribe-url="{% url 'push-unsubscribe' %}">{% csrf_token %}
       <button type="submit" aria-label="Log out"><svg class="nav-icon" aria-hidden="true"><use href="{% static 'img/icons.svg' %}#logout"></use></svg><span class="nav-label">Log out</span></button>
     </form>

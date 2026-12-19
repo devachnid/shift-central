@@ -226,6 +226,10 @@ LOGGING = {
     },
 }
 
+# The staff help site, linked from the side panel and the phone's Menu. Set it
+# empty to hide the link.
+HELP_URL = os.environ.get("HELP_URL", "https://help.ashgrovemedicalgroup.app/").strip()
+
 # Practice HR: the OpenID Connect provider and the people feed. Every value
 # from /etc/shift-central.env; with no PRACTICE_HR_URL the login page shows
 # only the superuser's password form, and hr_sync refuses to run.
