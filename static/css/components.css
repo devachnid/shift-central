@@ -34,6 +34,9 @@ a:focus-visible, button:focus-visible, [tabindex]:focus-visible { outline: 2px s
 .sidebar-foot form { margin: 0; }
 .sidebar-foot button { all: unset; cursor: pointer; display: flex; gap: var(--sp-3); align-items: center; width: 100%; padding: 10px var(--sp-4); color: var(--pale); }
 .sidebar-foot button:hover { background: var(--navy-soft); color: var(--white); }
+.sidebar-help { display: flex; gap: var(--sp-3); align-items: center; padding: 10px var(--sp-4); color: var(--pale); text-decoration: none; }
+.sidebar-help:hover { background: var(--navy-soft); color: var(--white); }
+.sidebar-help:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
 
 .topbar { height: var(--topbar-h); background: var(--surface); border-bottom: 1px solid var(--hairline); display: flex; align-items: center; gap: var(--sp-4); padding: 0 var(--sp-4); position: sticky; top: 0; z-index: 10; }
 .topbar-title { font-size: var(--fs-lg); font-weight: 700; margin: 0 var(--sp-4) 0 0; }

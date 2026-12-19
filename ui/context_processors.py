@@ -89,6 +89,7 @@ def shell(request):
     items = _items(request, role, badges) if user is not None and user.is_authenticated else []
     return {
         "settings_practice_hr_url": settings.PRACTICE_HR_URL,
+        "help_url": settings.HELP_URL,
         "role": role,
         "is_manager": role != "staff",
         "is_all_teams": role == "all",

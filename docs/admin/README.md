@@ -1,5 +1,7 @@
 # Admin guide
 
+> **Staff and managers: step-by-step help is at the [practice help site](https://help.ashgrovemedicalgroup.app/),** with pictures and a page for each role. It was checked against the app in December 2026. This guide stays as the reference for every setting.
+
 Reference for everything a manager or the superuser can set in AMG Shift
 Central. One page per area, every field explained: what it does, what depends
 on it, and what goes wrong if it is set incorrectly.

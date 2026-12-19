@@ -9,7 +9,9 @@ from django.test import Client
 from tests.factories import make_person, make_team, make_team_manager, make_user_for
 
 pytestmark = pytest.mark.django_db
-ROOT_URL = re.compile(r"""(href|src)=["']https?://""")
+# A tag that loads something (script, stylesheet, image, frame) from another
+# origin. Plain links out, such as Help, load nothing.
+ROOT_URL = re.compile(r"""<(?:script|link|img|iframe|source|video|audio)\b[^>]*\b(?:href|src)=["']https?://""")
 
 
 def _client_for(person, **kw):
@@ -128,3 +130,17 @@ def test_the_phone_menu_does_not_list_a_sections_own_page_twice():
     menu = body[body.index('class="phone-menu-panel"'):]
     assert menu.count('href="/staff/"') == 1 and menu.count('href="/rota/"') == 1
     assert 'class="phone-menu-link" href="/staff/allowances/"' in menu
+
+
+def test_help_opens_the_help_site_in_a_new_tab(settings):
+    settings.HELP_URL = "https://help.example.org/"
+    body = _client_for(make_person()).get("/staff/").content.decode()
+    # Once in the side panel's foot, once in the phone's Menu.
+    assert body.count('href="https://help.example.org/" target="_blank" rel="noopener"') == 2
+    assert 'aria-label="Help (opens in a new tab)"' in body
+
+
+def test_no_help_link_when_the_setting_is_empty(settings):
+    settings.HELP_URL = ""
+    body = _client_for(make_person()).get("/staff/").content.decode()
+    assert "sidebar-help" not in body and "Help" not in body
