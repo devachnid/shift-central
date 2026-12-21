@@ -36,8 +36,10 @@ export function Menu({ x, y, items, onClose }: MenuProps) {
   // Keep the panel on screen, and open submenus leftwards when there is no room to the right.
   const left = Math.max(0, Math.min(x, window.innerWidth - MENU_WIDTH)), top = Math.max(0, Math.min(y, window.innerHeight - 20 - items.length * 28));
   const flip = left > window.innerWidth - SUB_ROOM;
+  // Preact 11 no longer adds "px" to numbers in a style object: a bare number
+  // is an invalid length the browser drops, which left the menu at the foot of the grid.
   return (
-    <div class={flip ? "rota-menu is-flip" : "rota-menu"} ref={ref} style={{ left, top }} role="menu">
+    <div class={flip ? "rota-menu is-flip" : "rota-menu"} ref={ref} style={{ left: `${left}px`, top: `${top}px` }} role="menu">
       <List items={items} onClose={onClose} />
     </div>
   );
@@ -103,7 +105,7 @@ function Sub({ children, focusFirst, leaf }: { children: ComponentChildren; focu
     if (r && r.bottom > window.innerHeight - 8) setLift(Math.min(r.bottom - window.innerHeight + 8, Math.max(0, r.top - 8)));
     if (focusFirst) ref.current?.querySelector<HTMLElement>("li > :is(button, a):not(:disabled)")?.focus();
   }, []);
-  return <div class={leaf ? "rota-menu-sub is-leaf" : "rota-menu-sub"} ref={ref} style={lift ? { marginTop: -lift } : undefined}>{children}</div>;
+  return <div class={leaf ? "rota-menu-sub is-leaf" : "rota-menu-sub"} ref={ref} style={lift ? { marginTop: `${-lift}px` } : undefined}>{children}</div>;
 }
 
 /** The swatches managers pick from: tokens.css lists them once. */
