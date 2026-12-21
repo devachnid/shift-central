@@ -77,6 +77,18 @@ def test_type_drag_copy_overtime_undo(page, live_server, manager):
     expect(omar_wed.locator(".tile-shift")).to_have_count(0)
 
 
+def test_the_right_click_menu_opens_at_the_pointer(page, live_server, manager):
+    # Preact 11 drops a bare number in a style object, so the menu's left and
+    # top were lost and it sat under the grid, far from the click.
+    _sign_in(page, live_server, manager)
+    cell = page.locator("tr:has(th.rota-name:has-text('Omar')) td").nth(2)
+    box = cell.bounding_box()
+    x, y = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
+    page.mouse.click(x, y, button="right")
+    menu = page.locator(".rota-menu").bounding_box()
+    assert abs(menu["x"] - x) < 2 and abs(menu["y"] - y) < 2, (menu, x, y)
+
+
 def test_hours_against_contract_under_the_name_follow_the_typing(page, live_server, manager):
     from people.models import Person
     Person.objects.filter(first_name="Nina").update(weekly_hours="15")
