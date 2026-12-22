@@ -322,8 +322,8 @@ got wrong, or to give a bank holiday its hours. The Activity log keeps the old a
 
 ## The Time off list
 
-**Where:** Time off › Requests (`/time-off/`). Every approved and waiting booking of the people
-the rota shows the viewer, newest first, for the current leave year and the next to begin with.
+**Where:** Time off › Requests (`/time-off/`). Approved and waiting bookings, newest first, for the
+current leave year and the next to begin with: a member of staff's own, or everyone's for a manager.
 
 | Column | What it shows |
 |---|---|
@@ -332,16 +332,17 @@ the rota shows the viewer, newest first, for the current leave year and the next
 | **Pay**, **Allowance used** | Paid or unpaid, and the hours the days took. |
 | **Status** | Waiting for approval, Approved or Cancellation requested. |
 
-**What each person sees.** Everyone sees who is off and the type, **for the people the rota shows them**:
-someone whose *Show to other staff* is off is left out of a colleague's list, and a person without *Can
-see other staff* sees only their own rows (as on the grid). **The description, pay and cost are shown only to
-the person and to their managers.** Managers see everyone on the rota, their own people in full and the
-others by type only. A colleague sees a cancellation request as Approved. Filters above the table: **From**,
-**To**, **Type**, **Team** and **Status**. Declined and cancelled bookings are left out unless you choose them
-under Status, and then only the person's own and their managers' show; so with Cancellation requested.
-For a colleague, **Approved** includes cancellation requests, as they see them as approved. A
-colleague who tries to open the View dialog of a declined or cancelled booking, or of someone the rota
-hides from them, finds nothing there, and never sees who decided. Managers get **Download**, the same rows
+**What each person sees.** **Staff see only their own time off here**, never a colleague's. Managers see
+everyone on the rota: their own people in full, and other teams' people by type only, without the
+description, pay or cost. Filters above the table: **From**, **To**, **Type**, **Status** and, for managers,
+**Team**. Declined and cancelled bookings are left out unless you choose them under Status, and then only
+your own and your people's show; so with Cancellation requested. A manager sees another team's cancellation
+request as Approved, and their **Approved** filter includes it.
+
+Staff can still see who is off, by type only, on the rota and the [year planner](#the-year-planner-and-the-leave-report), for the people the
+rota shows them. The View dialog they open from the rota shows a colleague's dates, type and status, never the
+description, pay, cost or who decided. A declined or cancelled booking, or one of someone the rota hides from
+them, is not found. Managers get **Download**, the same rows
 as the screen as CSV, and **Edit** and **Cancel** links on their people's rows. Staff get **Request time
 off +**; managers **Add time off +**.
 

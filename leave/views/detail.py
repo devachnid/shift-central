@@ -32,7 +32,7 @@ def view(request, pk):
     detail = bookings.may_view_detail(request.user, b)
     if not detail and (b.status not in Booking.LIVE
                        or not visible_people(request.user, b.first_day, b.last_day).filter(pk=b.person_id).exists()):
-        raise Http404      # colleagues see live leave of the people the grid shows them, as the list does
+        raise Http404      # colleagues see live leave of the people the grid shows them, by type (the grid links here)
     days = list(b.booking_days.order_by("day")) if detail else []
     manager = access.can_manage(request.user, b.person)
     return render(request, "leave/view_dialog.html", {

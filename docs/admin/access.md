@@ -62,7 +62,9 @@ requirements' table.
 | Health card and Sync now | No | Yes, limited to their team | Yes |
 | Departments | No | Yes | Yes |
 | Activity log | No | Entries about their team's people (rota and leave changes included), and all department, template, bank holiday, blackout, leave type and leave setting entries | Everything |
-| Time off list, year planner, requesting own leave | Yes (colleagues' leave by type only, and only for the people the rota shows them) | Yes | Yes |
+| Time off list | Their own time off only | Their team's people in full, everyone else by type only | Everyone |
+| Year planner | Yes (by type only, and only for the people the rota shows them) | Yes | Yes |
+| Requesting own leave | Yes | Yes | Yes |
 | Another person's leave description, pay and cost | No | Their team's people | Everyone |
 | Staff › Allowances: confirm and change allowance figures | No | Their team's people | Everyone but themselves |
 | Book, edit, approve, decline or cancel leave; Adjust; Add hours change (where the year is typed) | No | Their team's people | Everyone but themselves |

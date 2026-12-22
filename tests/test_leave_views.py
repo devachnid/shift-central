@@ -1,5 +1,6 @@
 """The Time off screens by role (spec section 6): list, add, request, my
-leave, view and cancel; ACC-05's type-only rule for colleagues."""
+leave, view and cancel. The list is a person's own rows, or a manager's
+people; elsewhere colleagues see the type only (ACC-05)."""
 
 from datetime import date, time
 from decimal import Decimal
@@ -10,7 +11,7 @@ from django.test import Client
 from leave.models import Booking
 from leave.services import bookings
 from tests import clock
-from tests.factories import make_allowance, make_entry, make_person, make_team, make_team_manager, make_type, make_user_for
+from tests.factories import make_allowance, make_booking, make_entry, make_person, make_team, make_team_manager, make_type, make_user_for
 
 pytestmark = [pytest.mark.django_db, pytest.mark.today(clock.LATE_2026)]    # set on the 2026-27 calendar
 MON, TUE = date(2027, 3, 1), date(2027, 3, 2)
@@ -53,15 +54,21 @@ def test_the_nav_has_time_off_for_everyone_and_the_manager_children(sam, lead):
     assert 'href="/time-off/approve/"' in body and 'href="/time-off/bank-holidays/"' in body and 'data-nav="settings"' in body
 
 
-def test_the_list_shows_type_only_to_colleagues_and_everything_to_the_person_and_managers(sam, lead, team):
+def test_the_list_shows_staff_their_own_rows_only_and_managers_everything(sam, lead, team):
     bookings.book(lead.user, sam, make_type("Compassionate"), MON, MON, "whole", description="Funeral", paid=False)
     nina = make_person(first_name="Nina", team=team)
-    body = _client(nina).get("/time-off/").content.decode()
-    assert "Compassionate" in body and "Funeral" not in body and "<td>Unpaid</td>" not in body and "7 h 30 min" not in body
+    make_booking(nina, TUE, type_name="Training")
+    c = _client(nina)
+    for query in ("", "?status=approved", "?team=Reception", f"?person={sam.pk}", "?type=Compassionate", "?download=1"):
+        r = c.get(f"/time-off/{query}")
+        assert "Sam Patel" not in r.content.decode() and all(row["booking"].person_id == nina.pk for row in r.context["rows"]), query
+    r = c.get("/time-off/")
+    assert "Nina Patel" in _table(r) and 'name="team"' not in r.content.decode()
+    assert 'name="team"' in _client(lead).get("/time-off/").content.decode()
     body = _client(sam).get("/time-off/").content.decode()
     assert "Funeral" in body and "<td>Unpaid</td>" in body and "7 h 30 min" in body
     body = _client(lead).get("/time-off/").content.decode()
-    assert "Funeral" in body and f"/time-off/{Booking.objects.get().pk}/edit/" in body
+    assert "Funeral" in body and f"/time-off/{Booking.objects.get(person=sam).pk}/edit/" in body
     assert "Add time off" in body and "Download" in body
 
 
@@ -286,20 +293,13 @@ def _table(response):
     return response.content.decode().split("<tbody>")[1].split("</tbody>")[0]
 
 
-def test_the_list_leaves_out_a_person_hidden_from_other_staff(sam, lead, team):
+def test_the_list_shows_managers_a_person_hidden_from_other_staff(lead):
     hidden = make_person(first_name="Hidden", team=make_team("Nursing"), show_to_other_staff=False)
-    from tests.factories import make_booking
     make_booking(hidden, MON, type_name="Sick leave")
-    make_booking(sam, TUE, type_name="Training")
-    nina = make_person(first_name="Nina", team=team)
-    body = _table(_client(nina).get("/time-off/"))
-    assert "Hidden" not in body and "Sick leave" not in body
-    assert "Sam Patel" in body and "Training" in body
     assert "Hidden Patel" in _table(_client(lead).get("/time-off/")), "a manager sees everyone on the rota, as the grid does"
 
 
 def test_a_viewer_who_may_not_see_other_staff_sees_only_their_own_rows(sam, lead, team):
-    from tests.factories import make_booking
     make_booking(sam, MON, type_name="Training")
     nina = make_person(first_name="Nina", team=team, can_see_other_staff=False)
     make_booking(nina, TUE, type_name="Holiday")
@@ -310,7 +310,6 @@ def test_a_viewer_who_may_not_see_other_staff_sees_only_their_own_rows(sam, lead
 def test_the_managers_screen_and_csv_carry_the_same_rows(sam, lead, team):
     """Q4: managed people in full, other visible people type only, and
     nobody the grid would not show the manager."""
-    from tests.factories import make_booking
     make_booking(sam, MON, type_name="Holiday", description="Lisbon")
     nurse = make_person(first_name="Nurse", team=make_team("Nursing"))
     make_booking(nurse, MON, type_name="Holiday", description="Rome")
@@ -357,15 +356,17 @@ def test_a_colleague_sees_no_decider_and_a_cancellation_request_as_approved(sam,
     body = nina.get(f"/time-off/{b.pk}/").content.decode()
     assert "<dd>Approved</dd>" in body and "Cancellation requested" not in body
     assert "Decided by" not in body and "Lead Patel" not in body
-    assert "Cancellation requested" not in _table(nina.get("/time-off/"))
     own = _client(sam).get(f"/time-off/{b.pk}/").content.decode()
     assert "Cancellation requested" in own and "Decided by" in own
 
 
-def test_colleagues_filtering_by_cancellation_requested_see_nothing_of_others(sam, lead, team):
+def test_another_teams_manager_filtering_by_cancellation_requested_sees_nothing_of_others(sam, lead, team):
     b = bookings.book(lead.user, sam, make_type("Holiday"), MON, MON, "whole")
     bookings.request_cancel(sam.user, b, "")
-    nina = _client(make_person(first_name="Nina", team=team))
+    nursing = make_team("Nursing")
+    nurse_lead = make_person(first_name="Nina", team=nursing)
+    make_team_manager(nurse_lead, nursing)
+    nina = _client(nurse_lead)
     assert "Sam Patel" not in _table(nina.get("/time-off/?status=cancel_requested"))
     assert "Sam Patel" in _table(_client(lead).get("/time-off/?status=cancel_requested"))
 
@@ -415,14 +416,18 @@ def test_a_booking_of_an_archived_type_can_have_its_dates_edited(sam, lead):
     assert f'<option value="{t.pk}"' not in c.get("/time-off/add/").content.decode(), "never offered for new leave"
 
 
-def test_a_colleagues_approved_filter_agrees_with_all(sam, lead, team):
-    """R-B1: a cancellation request shows to colleagues as approved, so the
-    Approved filter lists it too, and comparing the two views reveals nothing."""
+def test_another_teams_managers_approved_filter_agrees_with_all(sam, lead, team):
+    """R-B1: a cancellation request shows as approved to a manager of another
+    team, so the Approved filter lists it too, and comparing the two views
+    reveals nothing."""
     b = bookings.book(lead.user, sam, make_type("Holiday"), MON, MON, "whole")
     bookings.request_cancel(sam.user, b, "")
     other = make_person(first_name="Olive", team=team)
     bookings.book(lead.user, other, make_type("Training"), TUE, TUE, "whole")
-    nina = _client(make_person(first_name="Nina", team=team))
+    nursing = make_team("Nursing")
+    nurse_lead = make_person(first_name="Nina", team=nursing)
+    make_team_manager(nurse_lead, nursing)
+    nina = _client(nurse_lead)
 
     def approved_rows(url):
         table = _table(nina.get(url))
