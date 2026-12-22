@@ -1,6 +1,7 @@
-"""The Time off list (FMS "Time off"): everyone's approved and pending
-bookings by type; description, pay and cost for the person and their
-managers (ACC-05). Filters, and a CSV for managers."""
+"""The Time off list (FMS "Time off"): staff see their own bookings only;
+managers see everyone's approved and pending bookings, with description, pay
+and cost for their own people and the type only for the rest (ACC-05,
+ACC-06). Filters, and a CSV for managers."""
 
 from datetime import date
 
@@ -37,7 +38,12 @@ def visible_rows(user, start, end, filters):
     me = getattr(user, "person", None)
     rows = (Booking.objects.filter(first_day__lte=end, last_day__gte=start)
             .select_related("person__team", "type").prefetch_related("booking_days"))
-    # Named by a status colleagues never see, a row is listed for the person and their managers only.
+    everyone = access.is_all_teams(user)
+    team_ids = set(access.managed_teams(user).values_list("pk", flat=True))
+    manager = everyone or bool(team_ids)
+    if not manager:        # staff see their own time off here and nobody else's
+        rows = rows.filter(person=me) if me is not None else rows.none()
+    # Named by a status other teams' managers never see, a row is listed for the person and their managers only.
     hidden_unless_detail = filters.get("status") in (Booking.Status.DECLINED, Booking.Status.CANCELLED, Booking.Status.CANCEL_REQUESTED)
     if filters.get("status") not in (Booking.Status.DECLINED, Booking.Status.CANCELLED):
         rows = rows.exclude(status__in=(Booking.Status.DECLINED, Booking.Status.CANCELLED))
@@ -46,24 +52,21 @@ def visible_rows(user, start, end, filters):
     if filters.get("team"):
         rows = rows.filter(person__team__name=filters["team"])
     approved_only = filters.get("status") == Booking.Status.APPROVED
-    if approved_only:        # a cancellation request is approved leave to colleagues (section 5), so it is listed for them here too
+    if approved_only:        # a cancellation request is approved leave to another team's manager (section 5), so it is listed for them here too
         rows = rows.filter(status__in=(Booking.Status.APPROVED, Booking.Status.CANCEL_REQUESTED))
     elif filters.get("status"):
         rows = rows.filter(status=filters["status"])
     if filters.get("person") and filters["person"].isascii() and filters["person"].isdigit():
         rows = rows.filter(person_id=int(filters["person"]))
-    everyone = access.is_all_teams(user)
-    team_ids = set(access.managed_teams(user).values_list("pk", flat=True))
-    # Everyone else's rows only for people the grid would show the viewer
-    # over the range: Show to other staff and Can see other staff (section 6).
-    visible = set(visible_people(user, start, end, manager=everyone or bool(team_ids)).values_list("pk", flat=True))
+    # A manager's rows for other teams: only the people the grid would show them over the range (section 6).
+    visible = set(visible_people(user, start, end, manager=True).values_list("pk", flat=True)) if manager else set()
     out = []
     for b in rows.order_by("-first_day", "person__last_name"):
         mine = me is not None and me.pk == b.person_id
         manage = not mine and (everyone or b.person.team_id in team_ids)
         detail = mine or manage
         if not detail and (hidden_unless_detail or b.person_id not in visible):
-            continue          # colleagues never see declined or cancelled bookings (ACC-06), nor a hidden person's
+            continue          # another team's declined or cancelled bookings, or someone not on the rota
         if detail and approved_only and b.status != Booking.Status.APPROVED:
             continue          # the person and their managers see the real status
         out.append({"booking": b, "detail": detail, "manage": manage, "days": (b.last_day - b.first_day).days + 1, "status": status_for(b, detail),

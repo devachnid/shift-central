@@ -942,7 +942,8 @@ These were decided when the whole branch was read against this spec, the require
     "h" (`7.5`, `7.5 h`). Anything else, such as `7h30`, `1e3` or `7,5`, is a form error and is never guessed at.
     A day's figure is at most 24 hours, an adjustment at most 2,000 hours either way, and a figure too large to
     read is a form error rather than a server error.
-73. **The Time off list, its CSV and the View dialog show colleagues only what the grid would.** The spec had every
+73. **The Time off list, its CSV and the View dialog show colleagues only what the grid would.** (For the list,
+    replaced by item 92.) The spec had every
     member of staff see every approved and waiting booking by type. Now a person sees colleagues' rows only for the
     people the grid shows them (*Show to other staff*, *Can see other staff*), managers see everyone on the rota
     with their own people in full and the others by type, and the CSV carries the same rows as the screen. The
@@ -1060,3 +1061,7 @@ These were decided when the whole branch was read against this spec, the require
     with the FindMyShift settings). More tests pin the client's refusals (plain http with debug off, a
     redirect, a body that is not JSON, a body with no list) and that a login with a blank email matches
     no record.
+92. **Staff see only their own rows on the Time off list.** The practice manager asked for this in December 2026.
+    It replaces item 73 for staff: the list no longer carries colleagues' bookings, and the Team filter is for
+    managers. Managers are unchanged, and so are the rota, the year planner and the View dialog the rota opens,
+    which still show colleagues' leave by type only (ACC-05).

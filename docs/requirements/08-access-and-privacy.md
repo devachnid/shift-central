@@ -23,7 +23,8 @@
 | Leave type when someone is off | ✓ | ✓ | ✓ | ✓ |
 | Overtyped description and paid/unpaid | Own | ✗ | ✓ | ✓ |
 | Leave balances | Own | ✗ | ✓ | ✓ |
-| Approved and pending time off | ✓ | ✓ | ✓ | ✓ |
+| Approved and pending time off, on the rota and year planner | ✓ | ✓ | ✓ | ✓ |
+| Time off list (asked for by the practice manager, December 2026) | Own | ✗ | ✓ | ✓ |
 | Instances of absence and trigger level | Own | ✗ | ✓ | ✓ |
 | Profile contact details (email, mobile) | Own | ✗ | ✓ | ✓ |
 | Profile notes | ✗ | ✗ | ✓ | ✓ |
