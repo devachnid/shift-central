@@ -147,8 +147,9 @@ themselves for the purposes later specs care about (approving one's own
 leave) — that rule lives in spec 3, but `access.py` exposes
 `is_self(user, person)` for it.
 
-**Sessions.** `SESSION_COOKIE_AGE = 600` with `SESSION_SAVE_EVERY_REQUEST`,
-so a session lasts ten minutes from the last request (ACC-09, D-26). A
+**Sessions.** `SESSION_COOKIE_AGE = 3600` with `SESSION_SAVE_EVERY_REQUEST`,
+so a session lasts one hour from the last request (ACC-09, D-26; ten
+minutes until December 2026). A
 page's form that outlives the session fails safely: the POST is refused
 with a message to sign in again, and the sign-in returns to that page.
 Logging out ends the HR session too, as the rota does. Signing out is one
@@ -406,7 +407,7 @@ returns to the page after sign-in. `mail.py` never raises into a page.
 - *Profile and departments:* every typed field round-trips; an allowance
   change without a note is refused; each change writes one `AuditEntry`
   per field; the colour field accepts `#rrggbb` only.
-- *Sessions:* a request after 600 seconds is signed out; a request at 599
+- *Sessions:* a request after 3600 seconds is signed out; a request at 3599
   extends it.
 - *Shell:* every menu item in this release renders for the roles that
   have it and not otherwise; the base template carries no external URL.

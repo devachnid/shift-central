@@ -119,8 +119,9 @@ Untick to take it away. Saving shows "Saved."
 
 ## Sessions and signing out
 
-A session lasts **ten minutes from the last request**, and every request restarts
-the ten minutes, because the app is used on shared reception PCs. A form left open
+A session lasts **one hour from the last request**, and every request restarts the
+hour. On a shared PC, such as reception, choose **Log out** before leaving the desk:
+until the hour is up, the next person at the keyboard is still using your login. A form left open
 longer than that does not save; a pop-up says "Your session ended. Sign in again."
 and the sign-in brings the person back to the page.
 

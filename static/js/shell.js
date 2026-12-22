@@ -99,7 +99,7 @@
 /* Log out (forms marked data-logout) first stops this phone's notifications:
  * it tells the server to forget the device, then drops the subscription, so a
  * phone handed to someone else shows nothing more of the last person's. The
- * idle sign-out after ten minutes does not, which is what lets notifications
+ * idle sign-out after an hour does not, which is what lets notifications
  * reach a closed app. Log out still happens if any of this fails or stalls. */
 document.addEventListener("submit", function (e) {
   var form = e.target;

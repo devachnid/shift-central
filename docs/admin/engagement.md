@@ -292,7 +292,7 @@ as before. **Remove** beside a device in *Your devices* stops the server sending
 the Turn off button there.
 
 **Log out turns them off on that phone**, so a phone handed to someone else shows nothing more of the last person's. Being
-signed out after ten idle minutes does not: that is what lets notifications reach the phone while the app is closed. After
+signed out after an idle hour does not: that is what lets notifications reach the phone while the app is closed. After
 logging out, turn them on again from the Notifications page.
 
 **Notifications follow whoever is signed in.** Each time the Notifications page opens it re-registers the phone for the person signed in
