@@ -39,7 +39,7 @@
 
 **ACC-08** — **Activity log**: who changed what on the rota and when (FMS item 65).
 
-**ACC-09** — **Devices:** work PCs (some shared, e.g. reception) and personal phones. Logging out must be easy, and users are **logged out automatically after 10 minutes of inactivity**.
+**ACC-09** — **Devices:** work PCs (some shared, e.g. reception) and personal phones. Logging out must be easy, and users are **logged out automatically after one hour of inactivity** *(amended December 2026; was 10 minutes)*.
 
 **ACC-10** — Sensitive data held: contact details, date of birth, gender, sickness dates, family leave, paid/unpaid status, and (future) pay rates. Whether sickness reasons should be recorded at all was not discussed — see open questions in `12`.
 

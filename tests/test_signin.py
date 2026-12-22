@@ -294,28 +294,28 @@ def test_without_hr_logout_is_unchanged(client, settings, db):
 
 # --- sessions ------------------------------------------------------------------------
 
-def test_a_request_at_599_seconds_extends_the_session(client, db, monkeypatch):
+def test_a_request_at_3599_seconds_extends_the_session(client, db, monkeypatch):
     import datetime
     from django.utils import timezone
     from tests.factories import make_user_for
     client.force_login(make_user_for(make_person()))
     start = timezone.now()
-    monkeypatch.setattr("django.utils.timezone.now", lambda: start + datetime.timedelta(seconds=599))
+    monkeypatch.setattr("django.utils.timezone.now", lambda: start + datetime.timedelta(seconds=3599))
     assert client.get("/staff/").status_code == 200
-    # 1,198 seconds after sign-in, but 599 after the last request.
-    monkeypatch.setattr("django.utils.timezone.now", lambda: start + datetime.timedelta(seconds=1198))
+    # 7,198 seconds after sign-in, but 3,599 after the last request.
+    monkeypatch.setattr("django.utils.timezone.now", lambda: start + datetime.timedelta(seconds=7198))
     assert client.get("/staff/").status_code == 200
 
 
-def test_a_request_after_ten_minutes_is_signed_out(client, db, monkeypatch):
+def test_a_request_after_an_hour_is_signed_out(client, db, monkeypatch):
     import datetime
     from django.utils import timezone
     from tests.factories import make_user_for
     client.force_login(make_user_for(make_person()))
     assert client.get("/staff/").status_code == 200
-    later = timezone.now() + datetime.timedelta(seconds=601)
+    later = timezone.now() + datetime.timedelta(seconds=3601)
     # The db session backend reads expire_date against timezone.now(); the
-    # session was stamped at force_login, 601 seconds ago by this clock.
+    # session was stamped at force_login, 3,601 seconds ago by this clock.
     monkeypatch.setattr("django.utils.timezone.now", lambda: later)
     assert client.get("/staff/").status_code == 302
 

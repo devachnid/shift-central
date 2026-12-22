@@ -31,7 +31,7 @@ All decisions were made by the practice manager during the interview on **29 Oct
 | D-23 | Cancelling approved leave needs approval; shift restored | Control | REQ-10 |
 | D-24 | No swap request feature; managers edit the rota | Swaps agreed between staff | REQ-15 |
 | D-25 | Colleagues see leave type only | Privacy | ACC-05 |
-| D-26 | Auto log-out after 10 minutes | Shared PCs | ACC-09 |
+| D-26 | Auto log-out after one hour (10 minutes until December 2026) | Shared PCs | ACC-09 |
 | D-27 | Email **and** push notifications | Staff use phones | NOTIF-01 |
 | D-28 | Payroll report for the calendar month, due 7 days before month end; later changes as corrections | Bureau deadline | PAY-02 |
 | D-29 | No data import; launch 1 Jan 2027; 2026 carry-over and sickness entered by hand | Clean start at leave-year start | MIG-01–05 |

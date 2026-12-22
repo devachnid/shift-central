@@ -402,7 +402,7 @@ settings page allows, once per request),
 reminder a week out, the return from a long absence and the year-end flag, each
 emailed to the managers once), and
 `shift-central-clearsessions.timer` clears expired sessions nightly (a session
-lasts ten minutes from the last request, and each sign-in leaves a row).
+lasts one hour from the last request, and each sign-in leaves a row).
 
 **Logs** go to the journal: `journalctl -u shift-central`. There is one line per
 request (`shiftcentral.access`: the client's address from Cloudflare,

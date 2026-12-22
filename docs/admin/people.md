@@ -150,7 +150,7 @@ nothing else: nobody can approve their own request on the Waiting for approval p
 The grant and its removal are recorded in the Activity log like any other change. See
 [Access](access.md#the-permissions-link).
 
-Saving shows "Saved." in the pop-up. A pop-up left open past the ten-minute
+Saving shows "Saved." in the pop-up. A pop-up left open past the one-hour
 session says "Your session ended. Sign in again." rather than losing the edit
 silently; sign in and retype it.
 

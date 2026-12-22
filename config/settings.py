@@ -120,9 +120,10 @@ LOGIN_URL = "/accounts/login/"
 LOGIN_REDIRECT_URL = "/staff/"
 LOGOUT_REDIRECT_URL = "/accounts/login/"
 
-# Ten minutes from the last request (ACC-09): the rota is used on shared
-# reception PCs. SAVE_EVERY_REQUEST makes the ten minutes slide.
-SESSION_COOKIE_AGE = 600
+# One hour from the last request (ACC-09; ten minutes until December 2026).
+# SAVE_EVERY_REQUEST makes the hour slide. The rota is used on shared
+# reception PCs, so people there should log out when they leave the desk.
+SESSION_COOKIE_AGE = 60 * 60
 SESSION_SAVE_EVERY_REQUEST = True
 CSRF_COOKIE_HTTPONLY = True
 
@@ -246,7 +247,7 @@ OIDC_OP_JWKS_ENDPOINT = f"{PRACTICE_HR_URL}/o/.well-known/jwks.json"
 OIDC_USE_PKCE = True
 OIDC_CREATE_USER = True
 # Every sign-in asks Practice HR to check who is at the keyboard. On a shared
-# surgery PC the ten-minute timeout here ends this app's session, but HR's own
+# surgery PC the one-hour timeout here ends this app's session, but HR's own
 # session (twelve hours, consent skipped) would otherwise sign the next person
 # straight in as the last one. django-oauth-toolkit sends an authenticated
 # prompt=login to its login form, which asks for the password or passkey again.

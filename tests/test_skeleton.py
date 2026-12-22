@@ -32,8 +32,8 @@ def test_the_root_sends_a_signed_out_visitor_to_login(client):
     assert r.status_code == 302 and r["Location"].startswith("/accounts/login/")
 
 
-def test_sessions_last_ten_minutes_from_the_last_request(settings):
-    assert settings.SESSION_COOKIE_AGE == 600 and settings.SESSION_SAVE_EVERY_REQUEST is True
+def test_sessions_last_an_hour_from_the_last_request(settings):
+    assert settings.SESSION_COOKIE_AGE == 3600 and settings.SESSION_SAVE_EVERY_REQUEST is True
 
 
 def test_signed_in_pages_are_never_cached(staff_client):
