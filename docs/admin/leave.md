@@ -437,11 +437,23 @@ a date can be typed straight through (day, month, year) and the costs follow whe
 **Where:** Time off › Waiting for approval (`/time-off/approve/`), and the Health card's
 *Requests waiting* box (which counts the requests of the people you manage, not your own).
 
-The list is oldest first, for the people you manage: who, team, what and when, how long it
-has waited, the cost and the person's note. Requests and **cancellation requests** (shown
-as "asked to cancel") are both here. **Decide** opens the request: its days with their
-costs, the balance before and after, who else in the team is off on those days, and a note
-box. Then:
+The list is oldest first, for the people you manage: who, team, what and when, who else is
+off, how long it has waited, the cost and the person's note. Requests and **cancellation requests** (shown
+as "asked to cancel") are both here. **Decide** opens the request: who else in
+the team is off, the team's week, its days with their costs, the balance before and after,
+and a note box.
+
+**Also off** names the others in the same team who are off on any of those days, or have asked
+to be: "1 off, 1 also asking". Any type of approved time off counts, sickness and training
+included, but only names and dates are given. A part day counts and says which part. It is
+there to inform you: nothing stops you approving. A cancellation request has a dash, because
+approving it brings the person back.
+
+**The team's week** in the pop-up shows the team's shifts and time off for the weeks the request
+touches, two at most. **Open on the rota** opens all of them on the rota in a new tab, so the
+request stays where it is.
+
+Then:
 
 - **Approve** applies the booking (covers shifts, writes the costs) and emails the person.
   It checks again that nothing else has been booked over the same days meanwhile. It does

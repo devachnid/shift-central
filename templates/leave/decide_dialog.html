@@ -1,6 +1,7 @@
 {% extends "ui/_dialog.html" %}
 {% load leave_extras %}
 {% block dialog_title %}{% if b.status == "cancel_requested" %}Cancellation request{% else %}Time off request{% endif %}{% endblock %}
+{% block dialog_class %} dialog-wide{% endblock %}
 {% block dialog_body %}
 <form method="post" action="{% url 'time-off-decide' b.pk %}" data-dialog-form>
   {% csrf_token %}
@@ -13,6 +14,13 @@
     <dt>Status</dt><dd>{{ b.get_status_display }}</dd>
     {% if b.staff_note %}<dt>Note</dt><dd>{{ b.staff_note }}</dd>{% endif %}
   </dl>
+  {% if b.status == "pending" %}
+  {% if not clashes %}<p class="muted">No team to check</p>
+  {% elif clashes.flag %}<div class="also-off"><span class="off-flag">{{ clashes.flag }}</span>{% for line in clashes.lines %}<div>{{ line }}</div>{% endfor %}</div>
+  {% else %}<p class="muted">Nobody else off</p>{% endif %}
+  {% endif %}
+  {% if week %}{% include "leave/_team_week.html" %}{% endif %}
+  <p>{% if week.cut %}The first two weeks are shown here. {% endif %}<a href="{{ rota_url }}" target="_blank" rel="noopener">Open on the rota</a> (new tab)</p>
   <table class="table preview-table">
     <thead><tr><th>Day</th><th>Allowance used</th><th></th></tr></thead>
     <tbody>
@@ -26,10 +34,6 @@
   {% for line in balances %}
   <p>Balance{% if line.year %} for {{ line.year }}{% endif %} before <strong>{{ line.before|hm }}</strong>{% if line.after is not None %}, after <strong>{{ line.after|hm }}</strong>{% endif %}</p>
   {% endfor %}
-  {% if others %}
-  <p><strong>Also off in {{ b.person.team.name }} on those days:</strong></p>
-  <ul>{% for o in others %}<li>{{ o.person.name }} · {{ o.label }} · {{ o.first_day|date:"j M" }}{% if o.last_day != o.first_day %} – {{ o.last_day|date:"j M" }}{% endif %}</li>{% endfor %}</ul>
-  {% endif %}
   <div class="field{% if form.note.errors %} has-error{% endif %}">
     <label for="id_note">Note</label>{{ form.note }}
     {% for e in form.note.errors %}<p class="field-error">{{ e }}</p>{% endfor %}

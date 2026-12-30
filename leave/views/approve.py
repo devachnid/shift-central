@@ -11,7 +11,7 @@ from django.utils import timezone
 
 from leave.forms import DecideForm
 from leave.models import Booking
-from leave.services import balances, bookings, years
+from leave.services import balances, bookings, team_off, years
 from leave.services.common import LeaveError
 from people.services import access
 
@@ -30,7 +30,9 @@ def waiting(request):
             .select_related("person__team", "type").prefetch_related("booking_days").order_by("requested_at", "pk"))
     rows = [b for b in rows if access.can_manage(request.user, b.person)]
     now = timezone.now()
+    clashes = team_off.clashes([b for b in rows if b.status == Booking.Status.PENDING])
     for b in rows:
+        b.clashes = clashes.get(b.pk)
         b.waiting_days = (now - (b.cancel_requested_at or b.requested_at)).days
         b.cost = sum(bd.cost_seconds for bd in b.booking_days.all()) if b.status == Booking.Status.CANCEL_REQUESTED \
             else sum(c.seconds for c in _preview_costs(b))
@@ -70,12 +72,9 @@ def decide(request, pk):
     total = sum(cost.seconds for _, cost in days)
     account = b.type.draws_from
     lines = _balance_lines(b, days, account)
-    others = Booking.objects.none()
-    if b.person.team_id:
-        others = (Booking.objects.filter(person__team=b.person.team, status__in=Booking.ACTIVE, first_day__lte=b.last_day, last_day__gte=b.first_day)
-                  .exclude(person=b.person).select_related("person", "type"))
     return render(request, "leave/decide_dialog.html", {
-        "b": b, "form": form, "days": days, "total": total, "account": account, "balances": lines, "others": others})
+        "b": b, "form": form, "days": days, "total": total, "account": account, "balances": lines,
+        "clashes": team_off.clashes([b]).get(b.pk), "week": team_off.week(b, request.user), "rota_url": team_off.rota_url(b)})
 
 
 def _balance_lines(b, days, account):
