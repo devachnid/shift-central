@@ -1,0 +1,12 @@
+<div class="planner-scroll" tabindex="0" role="region" aria-label="{{ b.person.team.name }} rota">
+<table class="team-week">
+  <thead><tr><th scope="col">{{ b.person.team.name }}</th>{% for d in week.days %}<th scope="col">{{ d|date:"D j M" }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for r in week.rows %}
+  <tr{% if r.asking %} class="is-asking"{% endif %}><th scope="row">{{ r.person.name }}</th>
+    {% for c in r.cells %}<td>{% if c.leave %}<span class="tile{% if c.leave.pending %} is-asked{% else %} tile-leave{% endif %}" style="{% if c.leave.pending %}border-color{% else %}background{% endif %}:{{ c.leave.colour }}">{{ c.leave.text }}</span>{% endif %}{% for t in c.work %}<span class="tile" title="{{ t.full }}">{{ t.text }}</span>{% endfor %}</td>{% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>

@@ -1,6 +1,6 @@
 # Who else is off, on the leave request itself: design
 
-30 December 2026. Status: waiting for approval. A small change to one page and one pop-up.
+30 December 2026. Status: approved and built 30 December 2026. A small change to one page and one pop-up.
 
 ## Why
 
